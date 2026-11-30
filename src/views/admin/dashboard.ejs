@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= tituloPagina %></title>
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <circle cx="9.5" cy="12.5" r="1.5"></circle>
+        <path d="M9.5 10.5v.5m0 3v.5m-1.7-2.5h.5m3.4 0h.5"></path>
+        <line x1="8" y1="17" x2="12" y2="17"></line>
+        <line x1="15" y1="13" x2="18.5" y2="9.5"></line>
+      </svg>
+      <h1 class="topbar-title">Sistema de Gestión Documental SGC</h1>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="topbar-role">Rol: <%= usuario ? usuario.rol : 'Administrador' %></span>
+      <a href="/logout" class="topbar-logout">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout-wrapper">
+    <aside class="sidebar">
+      <nav aria-label="Navegación del administrador">
+        <ul class="sidebar-nav">
+          <li>
+            <a href="/admin/dashboard" class="sidebar-link <%= seccionActiva === 'principal' ? 'active' : '' %>">
+              Principal
+            </a>
+          </li>
+          <li>
+            <a href="/admin/usuarios" class="sidebar-link <%= seccionActiva === 'usuarios' ? 'active' : '' %>">
+              Usuarios y Roles
+            </a>
+          </li>
+          <li>
+            <a href="/admin/documentos" class="sidebar-link <%= seccionActiva === 'documentos' ? 'active' : '' %>">
+              Documentos
+            </a>
+          </li>
+          <li>
+            <a href="/admin/historial" class="sidebar-link <%= seccionActiva === 'historial' ? 'active' : '' %>">
+              Historial
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h2 class="page-title">Panel Principal del Administrador</h2>
+        <p class="page-subtitle">Resumen general del Sistema de Gestión de la calidad</p>
+      </div>
+
+      <section class="kpi-grid" aria-label="Indicadores principales">
+        <article class="kpi-card">
+          <div class="kpi-label">Documentos<br />Aprobados</div>
+          <div class="kpi-value"><%= dashboard.documentosAprobados %></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Pendientes de<br />Aprobación</div>
+          <div class="kpi-value"><%= dashboard.pendientesAprobacion %></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Usuarios<br />Registrados</div>
+          <div class="kpi-value"><%= dashboard.usuariosRegistrados %></div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel-card" aria-label="Estado de Documentación SGC">
+          <h3 class="panel-title">Estado de Documentación SGC</h3>
+
+          <div class="status-item">
+            <div class="status-header">
+              <div class="status-name-group">
+                <span>Aprobados</span>
+                <span class="status-count">(<%= dashboard.documentosAprobados %>)</span>
+              </div>
+              <span class="status-percent"><%= dashboard.porcentajeAprobados %>%</span>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill progress-approved"
+                data-porcentaje="<%= dashboard.porcentajeAprobados %>"
+              ></div>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-header">
+              <div class="status-name-group">
+                <span>En revision</span>
+                <span class="status-count">(<%= dashboard.documentosEnRevision %>)</span>
+              </div>
+              <span class="status-percent"><%= dashboard.porcentajeRevision %>%</span>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill progress-review"
+                data-porcentaje="<%= dashboard.porcentajeRevision %>"
+              ></div>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-header">
+              <div class="status-name-group">
+                <span>Obsoletos</span>
+                <span class="status-count">(<%= dashboard.documentosObsoletos %>)</span>
+              </div>
+              <span class="status-percent"><%= dashboard.porcentajeObsoletos %>%</span>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill progress-obsolete"
+                data-porcentaje="<%= dashboard.porcentajeObsoletos %>"
+              ></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel-card" aria-label="Actividad Reciente">
+          <h3 class="panel-title panel-title-left">Actividad Reciente</h3>
+
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Documento</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% dashboard.actividadReciente.forEach(function(item) { %>
+                <tr>
+                  <td><%= item.usuario %></td>
+                  <td><%= item.accion %></td>
+                  <td><%= item.documento %></td>
+                  <td><%= item.fecha %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('.progress-fill[data-porcentaje]').forEach(function (barra) {
+      const porcentaje = Number(barra.dataset.porcentaje) || 0;
+      const anchoSeguro = Math.max(0, Math.min(100, porcentaje));
+      barra.style.width = anchoSeguro + '%';
+    });
+  </script>
+</body>
+</html>
