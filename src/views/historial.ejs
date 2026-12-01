@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historial de versiones de documentos | SGC</title>
+  <link rel="stylesheet" href="/css/usuarios-roles.css" />
+  <style>
+    .filters-card {
+      background: #ffffff;
+      padding: 16px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .filters-card .search-box {
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #fff;
+    }
+
+    .filters-card .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .filter-select {
+      padding: 9px 12px;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      background: #fff;
+      color: #111827;
+      font-size: 14px;
+      min-width: 170px;
+      cursor: pointer;
+    }
+
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    .hist-table th,
+    .hist-table td {
+      border: 1px solid #1f2937;
+      padding: 12px 10px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    .hist-table thead th {
+      background: #ffffff;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .hist-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      min-width: 92px;
+    }
+
+    .estado-aprobado {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .estado-obsoleto {
+      background: #fbbf24;
+      color: #ffffff;
+    }
+
+    .estado-revision {
+      background: #fde047;
+      color: #111827;
+    }
+
+    .estado-rechazado {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .hist-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hist-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .hist-link:hover {
+      text-decoration: underline;
+    }
+
+    .link-ver {
+      color: #2563eb;
+    }
+
+    .link-corregir {
+      color: #2563eb;
+    }
+
+    .detalle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .detalle-item strong {
+      display: block;
+      color: #4b5563;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <% const rol = typeof rolActual !== 'undefined' ? rolActual : 'Administrador'; %>
+  <% const menu = Array.isArray(menuItems) ? menuItems : []; %>
+  <% const lista = Array.isArray(registros) ? registros : []; %>
+  <% const esResponsable = rol === 'Responsable de proceso'; %>
+  <% const mostrarProceso = rol === 'Administrador' || rol === 'Auditor Interno'; %>
+  <% const mostrarResponsableCol = rol === 'Administrador' || rol === 'Auditor Interno'; %>
+  <% const mostrarTituloCol = rol === 'Responsable de proceso' || rol === 'Auditor Interno'; %>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#ffffff" stroke-width="2.2">
+          <path d="M10 6h18l8 8v28H10V6z" />
+          <path d="M28 6v8h8" />
+          <circle cx="18" cy="17" r="3.2" />
+          <rect x="14.5" y="24" width="4.5" height="4.5" />
+          <line x1="21.5" y1="26.2" x2="31" y2="26.2" />
+          <rect x="14.5" y="31.5" width="4.5" height="4.5" />
+          <line x1="21.5" y1="33.7" x2="31" y2="33.7" />
+          <path d="M35 20l5-5 3 3-5 5-4 1 1-4z" fill="#230871" />
+        </svg>
+      </div>
+      <h1>Sistema de Gestión Documental SGC</h1>
+    </div>
+
+    <div class="topbar-user">
+      <span>Rol: <strong><%= rol %></strong></span>
+      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav aria-label="Menú principal">
+        <ul>
+          <% menu.forEach((item) => { %>
+            <li>
+              <a href="<%= item.href %>" class="<%= item.clave === 'historial' ? 'active' : '' %>">
+                <%= item.texto %>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <h2 class="page-title">
+        <%= rol === 'Auditor Interno' ? 'Documentos e historial' : 'Historial de versiones de documentos' %>
+      </h2>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert-error"><%= error %></div>
+      <% } %>
+
+      <section class="filters-card">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9ca3af" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="16.65" y1="16.65" x2="21" y2="21" />
+          </svg>
+          <input
+            type="text"
+            id="buscarHistorial"
+            placeholder="<%= rol === 'Auditor Interno' ? 'Buscar documento por código o título' : 'Buscar proceso por código' %>"
+            autocomplete="off"
+          />
+        </div>
+
+        <select id="filtroEstado" class="filter-select" aria-label="Filtrar por Estado">
+          <option value="">Filtrar por Estado</option>
+          <% (Array.isArray(estadosFiltro) ? estadosFiltro : []).forEach((est) => { %>
+            <option value="<%= est.toLowerCase() %>"><%= est %></option>
+          <% }) %>
+        </select>
+
+        <% if (mostrarProceso) { %>
+          <select id="filtroProceso" class="filter-select" aria-label="Filtrar por proceso">
+            <option value="">Filtrar por proceso</option>
+            <% (Array.isArray(procesosFiltro) ? procesosFiltro : []).forEach((proc) => { %>
+              <option value="<%= proc.toLowerCase() %>"><%= proc %></option>
+            <% }) %>
+          </select>
+        <% } %>
+      </section>
+
+      <section class="table-card">
+        <div class="table-responsive">
+          <table class="hist-table" id="tablaHistorial">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <% if (mostrarTituloCol) { %>
+                  <th><%= esResponsable ? 'Título de<br />documento' : 'Título' %></th>
+                <% } %>
+                <th>Versión</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <% if (mostrarResponsableCol) { %>
+                  <th>Responsable</th>
+                <% } %>
+                <th>Descripción del cambio</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (lista.length === 0) { %>
+                <tr>
+                  <td colspan="8" style="padding: 18px; color: #4b5563;">
+                    No hay registros de historial en la base de datos.
+                  </td>
+                </tr>
+              <% } else { %>
+                <% lista.forEach((item, idx) => { %>
+                  <% const estLower = String(item.estado || '').toLowerCase(); %>
+                  <%
+                    let pillClass = 'estado-aprobado';
+                    if (estLower.includes('obsol')) pillClass = 'estado-obsoleto';
+                    else if (estLower.includes('revis')) pillClass = 'estado-revision';
+                    else if (estLower.includes('rechaz')) pillClass = 'estado-rechazado';
+                  %>
+                  <tr
+                    data-search="<%= `${item.codigo} ${item.titulo} ${item.proceso} ${item.responsable} ${item.descripcionCambio}`.toLowerCase() %>"
+                    data-estado="<%= estLower %>"
+                    data-proceso="<%= String(item.proceso || '').toLowerCase() %>"
+                  >
+                    <td><%= item.codigo %></td>
+                    <% if (mostrarTituloCol) { %>
+                      <td><%= item.titulo %></td>
+                    <% } %>
+                    <td><%= item.version %></td>
+                    <td>
+                      <span class="hist-pill <%= pillClass %>"><%= item.estado %></span>
+                    </td>
+                    <td><%= item.fecha %></td>
+                    <% if (mostrarResponsableCol) { %>
+                      <td><%= item.responsable %></td>
+                    <% } %>
+                    <td><%= item.descripcionCambio %></td>
+                    <td>
+                      <div class="hist-actions">
+                        <button type="button" class="hist-link link-ver btn-ver-hist" data-index="<%= idx %>">
+                          [Ver]
+                        </button>
+                        <% if (esResponsable && estLower.includes('rechaz')) { %>
+                          <button type="button" class="hist-link link-corregir btn-corregir-hist" data-index="<%= idx %>">
+                            [Corregir]
+                          </button>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Ver Detalle de Historial -->
+  <div class="modal-backdrop" id="modalVerHist" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloVerHist">
+      <div class="modal-header">
+        <h3 id="tituloVerHist">Detalle del Historial</h3>
+        <button type="button" class="modal-close" id="btnCerrarVerHist" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-form">
+        <div class="detalle-grid">
+          <div class="detalle-item"><strong>Código</strong><span id="hVerCodigo"></span></div>
+          <div class="detalle-item"><strong>Versión</strong><span id="hVerVersion"></span></div>
+          <div class="detalle-item"><strong>Título</strong><span id="hVerTitulo"></span></div>
+          <div class="detalle-item"><strong>Estado</strong><span id="hVerEstado"></span></div>
+          <div class="detalle-item"><strong>Fecha</strong><span id="hVerFecha"></span></div>
+          <div class="detalle-item"><strong>Responsable</strong><span id="hVerResponsable"></span></div>
+        </div>
+        <div class="form-group">
+          <strong>Descripción del cambio</strong>
+          <p id="hVerDescripcion" style="margin: 6px 0 0; color: #374151;"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-guardar" id="btnAceptarVerHist">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Corregir Documento Rechazado (Responsable de proceso) -->
+  <div class="modal-backdrop" id="modalCorregirHist" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloCorregirHist">
+      <div class="modal-header">
+        <h3 id="tituloCorregirHist">Corregir Registro</h3>
+        <button type="button" class="modal-close" id="btnCerrarCorregirHist" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="formCorregirHist" action="/historial/0/corregir" method="POST" class="modal-form">
+        <p id="hDescCorregir" style="margin: 0 0 14px; color: #374151;"></p>
+        <div class="form-group">
+          <label for="hEstadoCorregir">Estado</label>
+          <select id="hEstadoCorregir" name="estado">
+            <option value="En revisión">En revisión</option>
+            <option value="Borrador">Borrador</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="hObsCorregir">Descripción de la corrección</label>
+          <input type="text" id="hObsCorregir" name="descripcionCambio" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secundario" id="btnCancelarCorregirHist">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script id="datosHistorialJson" type="application/json">
+    <%- JSON.stringify(lista).replace(/</g, '\\u003c') %>
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let histData = [];
+      try {
+        histData = JSON.parse(document.getElementById('datosHistorialJson')?.textContent || '[]');
+      } catch (e) {
+        console.error('Error parseando datos de historial:', e);
+      }
+
+      const inputBuscar = document.getElementById('buscarHistorial');
+      const filtroEstado = document.getElementById('filtroEstado');
+      const filtroProceso = document.getElementById('filtroProceso');
+      const filas = document.querySelectorAll('#tablaHistorial tbody tr[data-search]');
+
+      function filtrar() {
+        const q = (inputBuscar?.value || '').trim().toLowerCase();
+        const est = (filtroEstado?.value || '').trim().toLowerCase();
+        const proc = (filtroProceso?.value || '').trim().toLowerCase();
+
+        filas.forEach((fila) => {
+          const okTexto = !q || (fila.dataset.search || '').includes(q);
+          const okEstado = !est || (fila.dataset.estado || '') === est;
+          const okProceso = !proc || (fila.dataset.proceso || '') === proc;
+          fila.style.display = okTexto && okEstado && okProceso ? '' : 'none';
+        });
+      }
+
+      inputBuscar?.addEventListener('input', filtrar);
+      filtroEstado?.addEventListener('change', filtrar);
+      filtroProceso?.addEventListener('change', filtrar);
+
+      const modalVer = document.getElementById('modalVerHist');
+      const cerrarVer = () => {
+        modalVer?.classList.remove('open');
+        modalVer?.setAttribute('aria-hidden', 'true');
+      };
+
+      document.querySelectorAll('.btn-ver-hist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = histData[Number(btn.dataset.index)];
+          if (!item) return;
+          document.getElementById('hVerCodigo').textContent = item.codigo;
+          document.getElementById('hVerVersion').textContent = item.version;
+          document.getElementById('hVerTitulo').textContent = item.titulo;
+          document.getElementById('hVerEstado').textContent = item.estado;
+          document.getElementById('hVerFecha').textContent = item.fecha;
+          document.getElementById('hVerResponsable').textContent = item.responsable;
+          document.getElementById('hVerDescripcion').textContent = item.descripcionCambio;
+          modalVer?.classList.add('open');
+          modalVer?.setAttribute('aria-hidden', 'false');
+        });
+      });
+
+      document.getElementById('btnCerrarVerHist')?.addEventListener('click', cerrarVer);
+      document.getElementById('btnAceptarVerHist')?.addEventListener('click', cerrarVer);
+      modalVer?.addEventListener('click', (e) => {
+        if (e.target === modalVer) cerrarVer();
+      });
+
+      const modalCorregir = document.getElementById('modalCorregirHist');
+      const formCorregir = document.getElementById('formCorregirHist');
+      const cerrarCorregir = () => {
+        modalCorregir?.classList.remove('open');
+        modalCorregir?.setAttribute('aria-hidden', 'true');
+      };
+
+      document.querySelectorAll('.btn-corregir-hist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = histData[Number(btn.dataset.index)];
+          if (!item) return;
+          formCorregir.action = `/historial/${item.id}/corregir`;
+          document.getElementById('hDescCorregir').innerHTML =
+            `Registro: <strong>${item.codigo} (${item.version})</strong>`;
+          document.getElementById('hObsCorregir').value = item.descripcionCambio || '';
+          modalCorregir?.classList.add('open');
+          modalCorregir?.setAttribute('aria-hidden', 'false');
+        });
+      });
+
+      document.getElementById('btnCerrarCorregirHist')?.addEventListener('click', cerrarCorregir);
+      document.getElementById('btnCancelarCorregirHist')?.addEventListener('click', cerrarCorregir);
+      modalCorregir?.addEventListener('click', (e) => {
+        if (e.target === modalCorregir) cerrarCorregir();
+      });
+    });
+  </script>
+</body>
+</html>

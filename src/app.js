@@ -7,6 +7,9 @@ require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const lectorRoutes = require('./routes/lectorRoutes');
+const usuariosRoutes = require('./routes/usuariosRoutes');
+const documentosRoutes = require('./routes/documentosRoutes');
+const historialRoutes = require('./routes/historialRoutes');
 
 const app = express();
 
@@ -32,6 +35,9 @@ app.use(
 app.use('/', authRoutes);
 app.use('/', dashboardRoutes);
 app.use('/', lectorRoutes);
+app.use('/', usuariosRoutes);
+app.use('/', documentosRoutes);
+app.use('/', historialRoutes);
 
 // Ruta temporal de dashboard para comprobar sesión
 app.get('/dashboard', (req, res) => {

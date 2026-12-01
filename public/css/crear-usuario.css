@@ -1,0 +1,279 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #d9d9d9;
+  color: #111827;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Barra superior morada */
+.topbar {
+  background-color: #230871;
+  color: #ffffff;
+  height: 76px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-brand h1 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 1.05rem;
+}
+
+.topbar-user strong {
+  font-weight: 500;
+}
+
+.logout-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 400;
+}
+
+.logout-link:hover {
+  text-decoration: underline;
+}
+
+/* Contenedor principal */
+.layout {
+  display: flex;
+  flex: 1;
+}
+
+/* Sidebar izquierdo */
+.sidebar {
+  width: 195px;
+  background-color: #ffffff;
+  padding: 18px 24px;
+  border-right: 1px solid #d1d5db;
+}
+
+.sidebar ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar a {
+  text-decoration: none;
+  color: #111827;
+  font-size: 1rem;
+  font-weight: 400;
+  display: block;
+}
+
+.sidebar a.active {
+  font-weight: 700;
+}
+
+.sidebar a:hover {
+  color: #230871;
+}
+
+/* Área de contenido */
+.main-content {
+  flex: 1;
+  padding: 18px 40px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.page-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #000000;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+/* Tarjeta blanca del formulario */
+.form-panel {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 620px;
+  padding: 18px 36px 26px;
+}
+
+.alert-error {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+
+.create-user-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #111827;
+}
+
+.form-group input[type='text'],
+.form-group input[type='email'],
+.form-group input[type='password'] {
+  width: 100%;
+  max-width: 390px;
+  height: 36px;
+  padding: 6px 10px;
+  border: 1.5px solid #9ca3af;
+  background-color: #ffffff;
+  font-size: 0.96rem;
+  color: #111827;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: #230871;
+}
+
+/* Selector de rol asignado */
+.role-select-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  max-width: 390px;
+  height: 36px;
+  background-color: #67b6f5;
+  overflow: hidden;
+}
+
+.role-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  padding: 0 42px 0 8px;
+  font-size: 0.96rem;
+  color: #111827;
+  cursor: pointer;
+  outline: none;
+}
+
+.role-chevron {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  background-color: #1354f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Botones inferiores */
+.form-actions {
+  margin-top: 12px;
+  padding-left: 110px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.btn-crear {
+  background-color: #7c3aed;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  width: 195px;
+  height: 38px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-crear:hover {
+  background-color: #6d28d9;
+}
+
+.btn-cancelar {
+  background-color: #ffffff;
+  color: #2563eb;
+  border: 1.5px solid #93c5fd;
+  border-radius: 4px;
+  width: 195px;
+  height: 38px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-cancelar:hover {
+  background-color: #eff6ff;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    padding: 14px 20px;
+  }
+  .sidebar ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .main-content {
+    padding: 20px;
+  }
+  .form-panel {
+    padding: 18px 20px 24px;
+  }
+  .form-actions {
+    padding-left: 0;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .btn-crear,
+  .btn-cancelar {
+    width: 100%;
+  }
+}

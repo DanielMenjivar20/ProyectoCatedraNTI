@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de documento SGC</title>
+  <link rel="stylesheet" href="/css/usuarios-roles.css" />
+  <style>
+    .filters-card {
+      background: #ffffff;
+      padding: 16px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .filters-card .search-box {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #fff;
+    }
+
+    .filters-card .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .filter-select {
+      padding: 9px 12px;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      background: #fff;
+      color: #111827;
+      font-size: 14px;
+      min-width: 165px;
+      cursor: pointer;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      border: 1px solid #1f2937;
+      padding: 12px 10px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    .doc-table thead th {
+      background: #ffffff;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .doc-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      min-width: 92px;
+    }
+
+    .estado-aprobado {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .estado-revision {
+      background: #fde047;
+      color: #111827;
+    }
+
+    .estado-obsoleto {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .doc-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .doc-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .doc-link:hover {
+      text-decoration: underline;
+    }
+
+    .link-ver {
+      color: #2563eb;
+    }
+
+    .link-obsoleto {
+      color: #ef4444;
+    }
+
+    .link-revisar {
+      color: #eab308;
+    }
+
+    .detalle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .detalle-item strong {
+      display: block;
+      color: #4b5563;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .alert-info-empty {
+      padding: 18px;
+      color: #4b5563;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#ffffff" stroke-width="2.2">
+          <path d="M10 6h18l8 8v28H10V6z" />
+          <path d="M28 6v8h8" />
+          <circle cx="18" cy="17" r="3.2" />
+          <rect x="14.5" y="24" width="4.5" height="4.5" />
+          <line x1="21.5" y1="26.2" x2="31" y2="26.2" />
+          <rect x="14.5" y="31.5" width="4.5" height="4.5" />
+          <line x1="21.5" y1="33.7" x2="31" y2="33.7" />
+          <path d="M35 20l5-5 3 3-5 5-4 1 1-4z" fill="#230871" />
+        </svg>
+      </div>
+      <h1>Sistema de Gestión Documental SGC</h1>
+    </div>
+
+    <div class="topbar-user">
+      <span>Rol: <strong><%= typeof usuarioActual !== 'undefined' && usuarioActual?.rol ? usuarioActual.rol : 'Administrador' %></strong></span>
+      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav aria-label="Menú principal">
+        <ul>
+          <li><a href="/admin/dashboard">Principal</a></li>
+          <li><a href="/admin/usuarios">Usuarios y Roles</a></li>
+          <li><a href="/admin/documentos" class="active">Documentos</a></li>
+          <li><a href="/admin/historial">Historial</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <h2 class="page-title">Catálogo de documento SGC</h2>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert-error"><%= error %></div>
+      <% } %>
+
+      <section class="filters-card">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9ca3af" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="16.65" y1="16.65" x2="21" y2="21" />
+          </svg>
+          <input
+            type="text"
+            id="buscarDocumento"
+            placeholder="Buscar proceso por código o nombre"
+            autocomplete="off"
+          />
+        </div>
+
+        <select id="filtroTipo" class="filter-select" aria-label="Filtrar por tipo">
+          <option value="">Filtrar por tipo</option>
+          <% (Array.isArray(tiposFiltro) ? tiposFiltro : []).forEach((t) => { %>
+            <option value="<%= t.toLowerCase() %>"><%= t %></option>
+          <% }) %>
+        </select>
+
+        <select id="filtroEstado" class="filter-select" aria-label="Filtrar por Estado">
+          <option value="">Filtrar por Estado</option>
+          <% (Array.isArray(estadosFiltro) ? estadosFiltro : []).forEach((e) => { %>
+            <option value="<%= e.toLowerCase() %>"><%= e %></option>
+          <% }) %>
+        </select>
+
+        <select id="filtroProceso" class="filter-select" aria-label="Filtrar por proceso">
+          <option value="">Filtrar por proceso</option>
+          <% (Array.isArray(procesosFiltro) ? procesosFiltro : []).forEach((p) => { %>
+            <option value="<%= p.toLowerCase() %>"><%= p %></option>
+          <% }) %>
+        </select>
+      </section>
+
+      <section class="table-card">
+        <div class="table-responsive">
+          <% const listaDocs = Array.isArray(documentos) ? documentos : []; %>
+
+          <table class="doc-table" id="tablaDocumentos">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Proceso</th>
+                <th>Versión</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (listaDocs.length === 0) { %>
+                <tr>
+                  <td colspan="7" class="alert-info-empty">
+                    No hay documentos registrados en la base de datos.
+                  </td>
+                </tr>
+              <% } else { %>
+                <% listaDocs.forEach((doc, idx) => { %>
+                  <% const estadoLower = String(doc.estado || '').toLowerCase(); %>
+                  <%
+                    let badgeClass = 'estado-revision';
+                    if (estadoLower.includes('aprob')) badgeClass = 'estado-aprobado';
+                    else if (estadoLower.includes('obsol')) badgeClass = 'estado-obsoleto';
+                  %>
+                  <tr
+                    data-search="<%= `${doc.codigo} ${doc.titulo} ${doc.proceso}`.toLowerCase() %>"
+                    data-tipo="<%= String(doc.tipo || '').toLowerCase() %>"
+                    data-estado="<%= estadoLower %>"
+                    data-proceso="<%= String(doc.proceso || '').toLowerCase() %>"
+                  >
+                    <td><%= doc.codigo %></td>
+                    <td><%= doc.titulo %></td>
+                    <td><%= doc.tipo %></td>
+                    <td><%= doc.proceso %></td>
+                    <td><%= doc.version %></td>
+                    <td>
+                      <span class="doc-pill <%= badgeClass %>"><%= doc.estado %></span>
+                    </td>
+                    <td>
+                      <div class="doc-actions">
+                        <% if (estadoLower.includes('revis')) { %>
+                          <button type="button" class="doc-link link-revisar btn-revisar" data-index="<%= idx %>">
+                            [Revisar]
+                          </button>
+                        <% } else if (estadoLower.includes('aprob')) { %>
+                          <button type="button" class="doc-link link-ver btn-ver" data-index="<%= idx %>">
+                            [Ver]
+                          </button>
+                          <button type="button" class="doc-link link-obsoleto btn-obsoleto" data-index="<%= idx %>">
+                            [Obsoleto]
+                          </button>
+                        <% } else { %>
+                          <button type="button" class="doc-link link-ver btn-ver" data-index="<%= idx %>">
+                            [Ver]
+                          </button>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Ver Documento -->
+  <div class="modal-backdrop" id="modalVerDoc" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloVerDoc">
+      <div class="modal-header">
+        <h3 id="tituloVerDoc">Detalle del Documento</h3>
+        <button type="button" class="modal-close" id="btnCerrarVerDoc" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-form">
+        <div class="detalle-grid">
+          <div class="detalle-item"><strong>Código</strong><span id="verCodigo"></span></div>
+          <div class="detalle-item"><strong>Versión</strong><span id="verVersion"></span></div>
+          <div class="detalle-item"><strong>Título</strong><span id="verTitulo"></span></div>
+          <div class="detalle-item"><strong>Estado</strong><span id="verEstado"></span></div>
+          <div class="detalle-item"><strong>Tipo</strong><span id="verTipo"></span></div>
+          <div class="detalle-item"><strong>Proceso</strong><span id="verProceso"></span></div>
+        </div>
+        <div class="form-group">
+          <strong>Observaciones / Notas</strong>
+          <p id="verObservaciones" style="margin: 6px 0 0; color: #374151;"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-guardar" id="btnAceptarVerDoc">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Revisar / Cambiar Estado Documento -->
+  <div class="modal-backdrop" id="modalEstadoDoc" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloEstadoDoc">
+      <div class="modal-header">
+        <h3 id="tituloEstadoDoc">Actualizar Estado de Documento</h3>
+        <button type="button" class="modal-close" id="btnCerrarEstadoDoc" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="formEstadoDoc" action="/admin/documentos/0/estado" method="POST" class="modal-form">
+        <p id="descEstadoDoc" style="margin: 0 0 14px; color: #374151;"></p>
+
+        <div class="form-group">
+          <label for="selectEstadoDoc">Nuevo estado</label>
+          <select id="selectEstadoDoc" name="estado" required>
+            <option value="Aprobado">Aprobado</option>
+            <option value="En revisión">En revisión</option>
+            <option value="Obsoleto">Obsoleto</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="obsEstadoDoc">Observaciones (opcional)</label>
+          <input type="text" id="obsEstadoDoc" name="observaciones" placeholder="Nota de revisión o motivo" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secundario" id="btnCancelarEstadoDoc">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script id="datosDocumentosJson" type="application/json">
+    <%- JSON.stringify(Array.isArray(documentos) ? documentos : []).replace(/</g, '\\u003c') %>
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let docsData = [];
+      try {
+        docsData = JSON.parse(document.getElementById('datosDocumentosJson')?.textContent || '[]');
+      } catch (e) {
+        console.error('Error parseando documentos:', e);
+      }
+
+      const inputBuscar = document.getElementById('buscarDocumento');
+      const filtroTipo = document.getElementById('filtroTipo');
+      const filtroEstado = document.getElementById('filtroEstado');
+      const filtroProceso = document.getElementById('filtroProceso');
+      const filas = document.querySelectorAll('#tablaDocumentos tbody tr[data-search]');
+
+      function aplicarFiltros() {
+        const q = (inputBuscar?.value || '').trim().toLowerCase();
+        const t = (filtroTipo?.value || '').trim().toLowerCase();
+        const e = (filtroEstado?.value || '').trim().toLowerCase();
+        const p = (filtroProceso?.value || '').trim().toLowerCase();
+
+        filas.forEach((fila) => {
+          const matchTexto = !q || (fila.dataset.search || '').includes(q);
+          const matchTipo = !t || (fila.dataset.tipo || '') === t;
+          const matchEstado = !e || (fila.dataset.estado || '') === e;
+          const matchProceso = !p || (fila.dataset.proceso || '') === p;
+          fila.style.display = matchTexto && matchTipo && matchEstado && matchProceso ? '' : 'none';
+        });
+      }
+
+      inputBuscar?.addEventListener('input', aplicarFiltros);
+      filtroTipo?.addEventListener('change', aplicarFiltros);
+      filtroEstado?.addEventListener('change', aplicarFiltros);
+      filtroProceso?.addEventListener('change', aplicarFiltros);
+
+      const modalVer = document.getElementById('modalVerDoc');
+      const abrirVer = (doc) => {
+        document.getElementById('verCodigo').textContent = doc.codigo;
+        document.getElementById('verVersion').textContent = doc.version;
+        document.getElementById('verTitulo').textContent = doc.titulo;
+        document.getElementById('verEstado').textContent = doc.estado;
+        document.getElementById('verTipo').textContent = doc.tipo;
+        document.getElementById('verProceso').textContent = doc.proceso;
+        document.getElementById('verObservaciones').textContent = doc.observaciones || 'Sin observaciones registradas.';
+        modalVer?.classList.add('open');
+        modalVer?.setAttribute('aria-hidden', 'false');
+      };
+      const cerrarVer = () => {
+        modalVer?.classList.remove('open');
+        modalVer?.setAttribute('aria-hidden', 'true');
+      };
+
+      document.querySelectorAll('.btn-ver').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const doc = docsData[Number(btn.dataset.index)];
+          if (doc) abrirVer(doc);
+        });
+      });
+      document.getElementById('btnCerrarVerDoc')?.addEventListener('click', cerrarVer);
+      document.getElementById('btnAceptarVerDoc')?.addEventListener('click', cerrarVer);
+      modalVer?.addEventListener('click', (e) => {
+        if (e.target === modalVer) cerrarVer();
+      });
+
+      const modalEstado = document.getElementById('modalEstadoDoc');
+      const formEstado = document.getElementById('formEstadoDoc');
+      const selectEstado = document.getElementById('selectEstadoDoc');
+      const obsEstado = document.getElementById('obsEstadoDoc');
+
+      const abrirEstado = (doc, estadoPreseleccionado, tituloModal, descTexto) => {
+        document.getElementById('tituloEstadoDoc').textContent = tituloModal;
+        document.getElementById('descEstadoDoc').innerHTML = descTexto;
+        formEstado.action = `/admin/documentos/${doc.id}/estado`;
+        selectEstado.value = estadoPreseleccionado;
+        obsEstado.value = doc.observaciones || '';
+        modalEstado?.classList.add('open');
+        modalEstado?.setAttribute('aria-hidden', 'false');
+      };
+      const cerrarEstado = () => {
+        modalEstado?.classList.remove('open');
+        modalEstado?.setAttribute('aria-hidden', 'true');
+      };
+
+      document.querySelectorAll('.btn-revisar').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const doc = docsData[Number(btn.dataset.index)];
+          if (!doc) return;
+          abrirEstado(
+            doc,
+            'Aprobado',
+            'Revisar Documento',
+            `Documento: <strong>${doc.codigo} — ${doc.titulo}</strong>`
+          );
+        });
+      });
+
+      document.querySelectorAll('.btn-obsoleto').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const doc = docsData[Number(btn.dataset.index)];
+          if (!doc) return;
+          abrirEstado(
+            doc,
+            'Obsoleto',
+            'Marcar Documento como Obsoleto',
+            `¿Deseas cambiar el estado de <strong>${doc.codigo} — ${doc.titulo}</strong> a <strong>Obsoleto</strong>?`
+          );
+        });
+      });
+
+      document.getElementById('btnCerrarEstadoDoc')?.addEventListener('click', cerrarEstado);
+      document.getElementById('btnCancelarEstadoDoc')?.addEventListener('click', cerrarEstado);
+      modalEstado?.addEventListener('click', (e) => {
+        if (e.target === modalEstado) cerrarEstado();
+      });
+    });
+  </script>
+</body>
+</html>

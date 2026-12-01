@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de usuarios y roles | SGC</title>
+  <link rel="stylesheet" href="/css/usuarios-roles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#ffffff" stroke-width="2.2">
+          <path d="M10 6h18l8 8v28H10V6z" />
+          <path d="M28 6v8h8" />
+          <circle cx="18" cy="17" r="3.2" />
+          <rect x="14.5" y="24" width="4.5" height="4.5" />
+          <line x1="21.5" y1="26.2" x2="31" y2="26.2" />
+          <rect x="14.5" y="31.5" width="4.5" height="4.5" />
+          <line x1="21.5" y1="33.7" x2="31" y2="33.7" />
+          <path d="M35 20l5-5 3 3-5 5-4 1 1-4z" fill="#230871" />
+        </svg>
+      </div>
+      <h1>Sistema de Gestión Documental SGC</h1>
+    </div>
+
+    <div class="topbar-user">
+      <span>Rol: <strong><%= typeof usuarioActual !== 'undefined' && usuarioActual?.rol ? usuarioActual.rol : 'Administrador' %></strong></span>
+      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav aria-label="Menú principal">
+        <ul>
+          <li><a href="/admin/dashboard">Principal</a></li>
+          <li><a href="/admin/usuarios" class="active">Usuarios y Roles</a></li>
+          <li><a href="/admin/documentos">Documentos</a></li>
+          <li><a href="/admin/historial">Historial</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <h2 class="page-title">Gestión de usuarios y roles</h2>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert-error"><%= error %></div>
+      <% } %>
+
+      <section class="toolbar-card">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9ca3af" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="16.65" y1="16.65" x2="21" y2="21" />
+          </svg>
+          <input
+            type="text"
+            id="buscarUsuario"
+            placeholder="Buscar usuario por nombre, correo..."
+            autocomplete="off"
+          />
+        </div>
+
+        <button type="button" class="btn-nuevo" id="btnAbrirModalNuevo">
+          <span class="plus-circle">+</span>
+          <span>Nuevo Usuario</span>
+        </button>
+      </section>
+
+      <section class="table-card">
+        <div class="table-responsive">
+          <table class="users-table" id="tablaUsuarios">
+            <thead>
+              <tr>
+                <th>Nombre<br />completo</th>
+                <th>Usuario</th>
+                <th>Correo Electrónico</th>
+                <th>Rol Asignado</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% const listaUsuarios = Array.isArray(usuarios) ? usuarios : []; %>
+
+              <% if (listaUsuarios.length === 0) { %>
+                <tr>
+                  <td colspan="6">No hay usuarios registrados en la base de datos.</td>
+                </tr>
+              <% } else { %>
+                <% listaUsuarios.forEach((u, idx) => { %>
+                  <tr data-search="<%= `${u.nombreCompleto} ${u.usuario} ${u.correo} ${u.rol}`.toLowerCase() %>">
+                    <td><%= u.nombreCompleto %></td>
+                    <td><%= u.usuario %></td>
+                    <td><%= u.correo %></td>
+                    <td>
+                      <span class="role-pill"><%= u.rol %></span>
+                    </td>
+                    <td>
+                      <% if (u.activo) { %>
+                        <span class="badge badge-activo">Activo</span>
+                      <% } else { %>
+                        <span class="badge badge-inactivo">Inactivo</span>
+                      <% } %>
+                    </td>
+                    <td class="actions-cell">
+                      <button
+                        type="button"
+                        class="action-link edit-link"
+                        data-index="<%= idx %>"
+                      >
+                        [Editar]
+                      </button>
+
+                      <button
+                        type="button"
+                        class="action-link delete-link"
+                        data-index="<%= idx %>"
+                      >
+                        [Eliminar]
+                      </button>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal para Crear / Editar Usuario -->
+  <div class="modal-backdrop" id="modalUsuario" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <div class="modal-header">
+        <h3 id="modalTitulo">Nuevo Usuario</h3>
+        <button type="button" class="modal-close" id="btnCerrarModal" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="formUsuario" action="/admin/usuarios" method="POST" class="modal-form">
+        <div class="form-group">
+          <label for="nombreCompleto">Nombre completo</label>
+          <input type="text" id="nombreCompleto" name="nombreCompleto" required />
+        </div>
+
+        <div class="form-group">
+          <label for="usuario">Usuario</label>
+          <input type="text" id="usuario" name="usuario" required />
+        </div>
+
+        <div class="form-group">
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" name="correo" required />
+        </div>
+
+        <div class="form-group" id="grupoPassword">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" name="password" placeholder="Contraseña" />
+        </div>
+
+        <div class="form-group">
+          <label for="rolModal">Rol asignado</label>
+          <select id="rolModal" name="rol" required>
+            <option value="Usuario Lector">Usuario Lector</option>
+            <option value="Responsable de proceso">Responsable de proceso</option>
+            <option value="Auditor Interno">Auditor Interno</option>
+            <option value="Administrador">Administrador</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="grupoEstadoEditar" style="display: none;">
+          <label for="estadoModal">Estado</label>
+          <select id="estadoModal" name="activo">
+            <option value="1">Activo</option>
+            <option value="0">Inactivo</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secundario" id="btnCancelarModal">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal para Confirmar Eliminar Usuario -->
+  <div class="modal-backdrop" id="modalEliminar" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalEliminarTitulo">
+      <div class="modal-header">
+        <h3 id="modalEliminarTitulo">Eliminar Usuario</h3>
+        <button type="button" class="modal-close" id="btnCerrarModalEliminar" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="formEliminarUsuario" action="/admin/usuarios/0/eliminar" method="POST" class="modal-form">
+        <p id="textoConfirmarEliminar" style="margin: 0 0 18px; color: #374151; line-height: 1.5;">
+          ¿Seguro que deseas eliminar este usuario?
+        </p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secundario" id="btnCancelarModalEliminar">Cancelar</button>
+          <button type="submit" class="btn-guardar" style="background-color: #dc2626;">Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script id="datosUsuariosJson" type="application/json">
+    <%- JSON.stringify(Array.isArray(usuarios) ? usuarios : []).replace(/</g, '\\u003c') %>
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let usuariosData = [];
+      try {
+        const rawJson = document.getElementById('datosUsuariosJson')?.textContent || '[]';
+        usuariosData = JSON.parse(rawJson);
+      } catch (e) {
+        console.error('Error parseando datos de usuarios:', e);
+      }
+
+      const inputBuscar = document.getElementById('buscarUsuario');
+      const filas = document.querySelectorAll('#tablaUsuarios tbody tr');
+
+      if (inputBuscar) {
+        inputBuscar.addEventListener('input', () => {
+          const termino = inputBuscar.value.trim().toLowerCase();
+          filas.forEach((fila) => {
+            const texto = fila.getAttribute('data-search') || '';
+            fila.style.display = texto.includes(termino) ? '' : 'none';
+          });
+        });
+      }
+
+      // Modal Crear / Editar
+      const modal = document.getElementById('modalUsuario');
+      const formUsuario = document.getElementById('formUsuario');
+      const modalTitulo = document.getElementById('modalTitulo');
+      const inputNombre = document.getElementById('nombreCompleto');
+      const inputUser = document.getElementById('usuario');
+      const inputCorreo = document.getElementById('correo');
+      const inputPassword = document.getElementById('password');
+      const selectRol = document.getElementById('rolModal');
+      const grupoEstadoEditar = document.getElementById('grupoEstadoEditar');
+      const selectEstado = document.getElementById('estadoModal');
+
+      function abrirModal() {
+        if (!modal) return;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function cerrarModal() {
+        if (!modal) return;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      const btnNuevo = document.getElementById('btnAbrirModalNuevo');
+      if (btnNuevo) {
+        btnNuevo.addEventListener('click', () => {
+          modalTitulo.textContent = 'Nuevo Usuario';
+          formUsuario.action = '/admin/usuarios';
+          formUsuario.reset();
+          if (grupoEstadoEditar) grupoEstadoEditar.style.display = 'none';
+          inputPassword.required = true;
+          inputPassword.placeholder = 'Contraseña';
+          abrirModal();
+        });
+      }
+
+      document.querySelectorAll('.edit-link').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const idx = Number(btn.getAttribute('data-index'));
+          const u = usuariosData[idx];
+          if (!u) return;
+
+          modalTitulo.textContent = 'Editar Usuario';
+          formUsuario.action = `/admin/usuarios/${u.id}/editar`;
+          inputNombre.value = u.nombreCompleto || '';
+          inputUser.value = u.usuario || '';
+          inputCorreo.value = u.correo || '';
+
+          const rolData = String(u.rol || '').trim().toLowerCase();
+          const opcionCoincidente = Array.from(selectRol.options).find(
+            (opt) => opt.value.trim().toLowerCase() === rolData
+          );
+          selectRol.value = opcionCoincidente ? opcionCoincidente.value : 'Usuario Lector';
+
+          if (grupoEstadoEditar && selectEstado) {
+            grupoEstadoEditar.style.display = 'block';
+            selectEstado.value = u.activo ? '1' : '0';
+          }
+
+          inputPassword.value = '';
+          inputPassword.required = false;
+          inputPassword.placeholder = 'Dejar vacío para mantener la actual';
+          abrirModal();
+        });
+      });
+
+      document.getElementById('btnCerrarModal')?.addEventListener('click', cerrarModal);
+      document.getElementById('btnCancelarModal')?.addEventListener('click', cerrarModal);
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) cerrarModal();
+      });
+
+      // Modal Eliminar
+      const modalEliminar = document.getElementById('modalEliminar');
+      const formEliminar = document.getElementById('formEliminarUsuario');
+      const textoConfirmarEliminar = document.getElementById('textoConfirmarEliminar');
+
+      function abrirModalEliminar() {
+        if (!modalEliminar) return;
+        modalEliminar.classList.add('open');
+        modalEliminar.setAttribute('aria-hidden', 'false');
+      }
+
+      function cerrarModalEliminar() {
+        if (!modalEliminar) return;
+        modalEliminar.classList.remove('open');
+        modalEliminar.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('.delete-link').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const idx = Number(btn.getAttribute('data-index'));
+          const u = usuariosData[idx];
+          if (!u) return;
+
+          formEliminar.action = `/admin/usuarios/${u.id}/eliminar`;
+          textoConfirmarEliminar.innerHTML =
+            `¿Seguro que deseas eliminar a <strong>${u.nombreCompleto || u.usuario}</strong> (<code>${u.usuario}</code>)?`;
+          abrirModalEliminar();
+        });
+      });
+
+      document.getElementById('btnCerrarModalEliminar')?.addEventListener('click', cerrarModalEliminar);
+      document.getElementById('btnCancelarModalEliminar')?.addEventListener('click', cerrarModalEliminar);
+      modalEliminar?.addEventListener('click', (e) => {
+        if (e.target === modalEliminar) cerrarModalEliminar();
+      });
+    });
+  </script>
+</body>
+</html>
