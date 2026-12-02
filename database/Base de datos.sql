@@ -87,21 +87,11 @@ INSERT INTO Roles (NombreRol, Descripcion) VALUES
 
 INSERT INTO Usuarios (NombreCompleto, UsuarioLogin, Correo, PasswordHash, IdRol, Activo)
 VALUES (
-  'Administrador',
-  'administrador',
-  'administrador@gmail.com',
-  '',
-  (SELECT IdRol FROM Roles WHERE NombreRol = 'Administrador'),
-  1
+    'Administrador',
+    'administrador',
+    'administrador@gmail.com',
+    '$2b$10$REEMPLAZA_ESTO_CON_TU_HASH_REAL',
+    (SELECT IdRol FROM Roles WHERE NombreRol = 'Administrador'),
+    1
 );
-
-
--- Ajustá los nombres de tabla y columnas a tu esquema real (ej. Usuarios, Nombre, Correo, PasswordHash, Rol, Activo)
-INSERT INTO Usuarios (Nombre, Correo, PasswordHash, Rol, Activo)
-VALUES (
-  'Administrador SGC',
-  'admin@sgc.local',
-  '$2b$10$REEMPLAZA_ESTO_CON_UN_HASH_DE_BCRYPTJS',
-  'administrador',
-  1
-);
+GO
