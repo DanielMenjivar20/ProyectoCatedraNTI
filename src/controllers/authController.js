@@ -9,6 +9,9 @@ function obtenerRutaInicioPorRol(rol) {
   if (rolNormalizado === 'usuario lector' || rolNormalizado === 'lector') {
     return '/lector/documentos';
   }
+  if (rolNormalizado === 'auditor interno' || rolNormalizado === 'auditor') {
+    return '/auditor/documentos';
+  }
   return '/login';
 }
 

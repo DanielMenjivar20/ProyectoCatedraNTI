@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= tituloPagina %></title>
+  <link rel="stylesheet" href="/css/auditor.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="14" y2="13"/>
+        <line x1="8" y1="17" x2="12" y2="17"/>
+      </svg>
+      <span>Sistema de Gestión Documental SGC</span>
+    </div>
+    <div class="session-info">
+      <span>Rol: Auditor Interno</span>
+      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout-wrapper">
+    <aside class="sidebar">
+      <nav aria-label="Menú del auditor interno">
+        <a href="/auditor/documentos" class="nav-item active">Documentos e historial</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <h1 class="page-title">Documentos e historial</h1>
+
+      <% if (mensajeError) { %>
+        <div class="alert-error" role="alert"><%= mensajeError %></div>
+      <% } %>
+
+      <form class="filter-bar" action="/auditor/documentos" method="GET">
+        <div class="search-box">
+          <input
+            type="text"
+            name="buscar"
+            value="<%= filtros.buscar %>"
+            placeholder="Buscar documento por código o título"
+            aria-label="Buscar documento por código, título, versión o palabra clave"
+          >
+        </div>
+
+        <select name="estado" aria-label="Filtrar por estado">
+          <option value="">Filtrar por Estado</option>
+          <% estadosDisponibles.forEach(function(estado) { %>
+            <option value="<%= estado.valor %>" <%= filtros.estado === estado.valor ? 'selected' : '' %>><%= estado.texto %></option>
+          <% }); %>
+        </select>
+
+        <select name="proceso" aria-label="Filtrar por proceso">
+          <option value="">Filtrar por proceso</option>
+          <% procesosDisponibles.forEach(function(proceso) { %>
+            <option value="<%= proceso.IdProceso %>" <%= filtros.proceso === proceso.IdProceso ? 'selected' : '' %>><%= proceso.NombreProceso %></option>
+          <% }); %>
+        </select>
+
+        <button type="submit" class="btn-filter">Filtrar</button>
+        <% if (filtros.buscar || filtros.estado || filtros.proceso) { %>
+          <a href="/auditor/documentos" class="btn-clear">Limpiar</a>
+        <% } %>
+      </form>
+
+      <div class="table-card doc-table-wrapper">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Título</th>
+              <th>Versión</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th>Responsable</th>
+              <th>Descripción del cambio</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (versiones && versiones.length > 0) { %>
+              <% versiones.forEach(function(version) { %>
+                <tr>
+                  <td><%= version.Codigo %></td>
+                  <td><%= version.Titulo %></td>
+                  <td><%= version.versionTexto %></td>
+                  <td><span class="badge <%= version.claseEstado %>"><%= version.estadoTexto %></span></td>
+                  <td><%= version.fechaTexto %></td>
+                  <td><%= version.Responsable %></td>
+                  <td class="text-left"><%= version.DescripcionCambio %></td>
+                  <td>
+                    <a href="/auditor/documentos/<%= version.IdDocumento %>?version=<%= encodeURIComponent(version.Version) %>" class="action-link">[Ver]</a>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="8" class="empty-row">No hay versiones registradas con los filtros seleccionados.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

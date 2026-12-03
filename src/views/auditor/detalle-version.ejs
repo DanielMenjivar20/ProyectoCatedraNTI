@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= tituloPagina %></title>
+  <link rel="stylesheet" href="/css/auditor.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="14" y2="13"/>
+        <line x1="8" y1="17" x2="12" y2="17"/>
+      </svg>
+      <span>Sistema de Gestión Documental SGC</span>
+    </div>
+    <div class="session-info">
+      <span>Rol: Auditor Interno</span>
+      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout-wrapper">
+    <aside class="sidebar">
+      <nav aria-label="Menú del auditor interno">
+        <a href="/auditor/documentos" class="nav-item active">Documentos e historial</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <h1 class="page-title">Detalles del documento <%= version.Codigo %> - <%= version.Titulo %></h1>
+
+      <div class="read-only-note">Modo consulta: como auditor puedes ver el documento y su historial, pero no modificarlo.</div>
+
+      <div class="detail-card">
+        <div class="badge-row">
+          <span class="badge <%= version.claseEstado %>"><%= version.estadoTexto %></span>
+          <span class="badge badge-version"><%= version.versionTexto.toUpperCase() %></span>
+        </div>
+
+        <div class="info-grid">
+          <div><strong>Código:</strong><%= version.Codigo %></div>
+          <div><strong>Tipo:</strong><%= version.Tipo %></div>
+          <div><strong>Proceso:</strong><%= version.Proceso %></div>
+          <div><strong>Fecha:</strong><%= version.fechaTexto %></div>
+          <div><strong>Responsable:</strong><%= version.Responsable %></div>
+          <div><strong>Palabras clave:</strong><%= version.PalabrasClave || '—' %></div>
+          <div class="span-all"><strong>Descripción del cambio:</strong><%= version.DescripcionCambio %></div>
+        </div>
+
+        <div class="preview-box">
+          <div>
+            <%= version.Codigo %>_<%= version.versionTexto %>.pdf<br>
+            (Vista previa del documento)
+          </div>
+        </div>
+
+        <a href="/auditor/documentos" class="btn-back">Volver</a>
+      </div>
+
+      <div class="detail-card">
+        <h2 class="section-title">Versiones del documento</h2>
+        <div class="doc-table-wrapper">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Versión</th><th>Estado</th><th>Fecha</th><th>Responsable</th><th>Descripción del cambio</th><th>Acción</th></tr>
+            </thead>
+            <tbody>
+              <% versionesDelDocumento.forEach(function(item) { %>
+                <tr>
+                  <td><%= item.versionTexto %></td>
+                  <td><span class="badge <%= item.claseEstado %>"><%= item.estadoTexto %></span></td>
+                  <td><%= item.fechaTexto %></td>
+                  <td><%= item.Responsable %></td>
+                  <td class="text-left"><%= item.DescripcionCambio %></td>
+                  <td><a href="/auditor/documentos/<%= item.IdDocumento %>?version=<%= encodeURIComponent(item.Version) %>" class="action-link">[Ver]</a></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h2 class="section-title">Historial de cambios de estado</h2>
+        <div class="doc-table-wrapper">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Fecha</th><th>Usuario</th><th>Estado anterior</th><th>Estado nuevo</th><th>Observación</th></tr>
+            </thead>
+            <tbody>
+              <% if (cambiosDeEstado.length > 0) { %>
+                <% cambiosDeEstado.forEach(function(cambio) { %>
+                  <tr>
+                    <td><%= cambio.fechaTexto %></td>
+                    <td><%= cambio.usuario %></td>
+                    <td><%= cambio.estadoAnterior %></td>
+                    <td><%= cambio.estadoNuevo %></td>
+                    <td class="text-left"><%= cambio.observacion %></td>
+                  </tr>
+                <% }); %>
+              <% } else { %>
+                <tr><td colspan="5" class="empty-row">Este documento todavía no tiene cambios de estado registrados.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

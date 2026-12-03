@@ -1,3 +1,8 @@
+function esRolAuditor(rolNormalizado) {
+  return rolNormalizado === 'auditor interno' || rolNormalizado === 'auditor';
+}
+
+
 function requireAuthenticatedUser(req, res, next) {
   if (!req.session || !req.session.usuario) {
     return res.redirect('/login');
@@ -19,6 +24,10 @@ function requireAdministratorRole(req, res, next) {
     return res.redirect('/lector/documentos');
   }
 
+  if (esRolAuditor(rolActual)) {
+    return res.redirect('/auditor/documentos');
+  }
+
   return res.redirect('/login');
 }
 
@@ -36,11 +45,37 @@ function requireReaderRole(req, res, next) {
     return res.redirect('/admin/dashboard');
   }
 
+  if (esRolAuditor(rolActual)) {
+    return res.redirect('/auditor/documentos');
+  }
+
+  return res.redirect('/login');
+}
+
+function requireAuditorRole(req, res, next) {
+  if (!req.session || !req.session.usuario) {
+    return res.redirect('/login');
+  }
+
+  const rolActual = (req.session.usuario.rol || '').trim().toLowerCase();
+  if (esRolAuditor(rolActual)) {
+    return next();
+  }
+
+  if (rolActual === 'administrador') {
+    return res.redirect('/admin/dashboard');
+  }
+
+  if (rolActual === 'usuario lector' || rolActual === 'lector') {
+    return res.redirect('/lector/documentos');
+  }
+
   return res.redirect('/login');
 }
 
 module.exports = {
   requireAuthenticatedUser,
   requireAdministratorRole,
-  requireReaderRole
+  requireReaderRole,
+  requireAuditorRole
 };
