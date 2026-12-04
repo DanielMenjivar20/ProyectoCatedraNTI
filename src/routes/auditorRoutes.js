@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {
   getDocumentosHistorialAuditor,
-  verVersionAuditor,
+  verVersionAuditor, getArchivoVersionAuditor,
 } = require('../controllers/auditorController');
 const {
   requireAuthenticatedUser,
@@ -23,6 +23,14 @@ router.get(
   requireAuthenticatedUser,
   requireAuditorRole,
   verVersionAuditor
+);
+
+// Archivo de una versión (vista previa del PDF o descarga)
+router.get(
+  '/auditor/documentos/:id/archivo',
+  requireAuthenticatedUser,
+  requireAuditorRole,
+  getArchivoVersionAuditor
 );
 
 module.exports = router;

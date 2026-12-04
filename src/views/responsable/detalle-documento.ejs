@@ -1,0 +1,80 @@
+<%- include('partials/encabezado') %>
+      <h1 class="page-title">Detalles del documento <%= documento.Codigo %> - <%= documento.Titulo %></h1>
+
+      <% if (documento.estaRechazado) { %>
+        <div class="alert alert-error"><strong>Documento devuelto por el administrador.</strong> Observaciones: <%= documento.ObservacionesRechazo || 'Sin observaciones.' %></div>
+      <% } %>
+
+      <section class="panel">
+        <div class="badge-row">
+          <span class="badge <%= documento.claseEstado %>"><%= documento.estadoTexto %></span>
+          <span class="badge badge-version"><%= documento.versionTexto.toUpperCase() %></span>
+        </div>
+        <div class="info-grid">
+          <div><strong>Código:</strong><%= documento.Codigo %></div>
+          <div><strong>Tipo:</strong><%= documento.Tipo %></div>
+          <div><strong>Proceso:</strong><%= documento.Proceso %></div>
+          <div><strong>Última actualización:</strong><%= documento.fechaTexto %></div>
+          <div><strong>Palabras clave:</strong><%= documento.PalabrasClave || '—' %></div>
+          <div><strong>Archivo:</strong><%= documento.RutaArchivo ? 'Cargado' : 'Sin archivo' %></div>
+          <div class="span-all"><strong>Descripción:</strong><%= documento.Descripcion || '—' %></div>
+        </div>
+
+        <div class="preview-box">
+          <% if (tieneVistaPrevia) { %>
+            <iframe src="/responsable/documentos/<%= documento.IdDocumento %>/archivo" title="Vista previa del documento"></iframe>
+          <% } else { %>
+            <div><%= documento.Codigo %>_<%= documento.versionTexto %><br>(<%= documento.RutaArchivo ? 'Vista previa disponible solo para PDF. Usa Descargar.' : 'Todavía no se ha subido el archivo.' %>)</div>
+          <% } %>
+        </div>
+
+        <div class="action-row">
+          <% if (documento.RutaArchivo) { %><a href="/responsable/documentos/<%= documento.IdDocumento %>/archivo?descargar=1" class="btn-secondary">Descargar</a><% } %>
+          <% if (documento.esBorrador) { %><a href="/responsable/documentos?editar=<%= documento.IdDocumento %>" class="btn-secondary">Corregir / Editar</a><% } %>
+          <a href="/responsable/documentos" class="btn-primary">Volver</a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Versiones anteriores</h2>
+        <div class="table-scroll">
+          <table class="doc-table">
+            <thead><tr><th>Versión</th><th>Estado</th><th>Fecha</th><th>Autor</th><th>Descripción del cambio</th></tr></thead>
+            <tbody>
+              <% if (versiones.length > 0) { %>
+                <% versiones.forEach(function(version) { %>
+                  <tr>
+                    <td><%= version.versionTexto %></td>
+                    <td><span class="badge <%= version.claseEstado %>"><%= version.estadoTexto %></span></td>
+                    <td><%= version.fechaTexto %></td>
+                    <td><%= version.autor %></td>
+                    <td class="text-left"><%= version.descripcion %></td>
+                  </tr>
+                <% }); %>
+              <% } else { %>
+                <tr><td colspan="5" class="empty-row">Este documento todavía no tiene versiones anteriores.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Cambios de estado</h2>
+        <div class="table-scroll">
+          <table class="doc-table">
+            <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Observaciones</th></tr></thead>
+            <tbody>
+              <% eventos.forEach(function(evento) { %>
+                <tr>
+                  <td><%= evento.fechaTexto %></td>
+                  <td><%= evento.usuario %></td>
+                  <td><%= evento.accion %></td>
+                  <td class="text-left"><%= evento.observacion %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+<%- include('partials/pie') %>

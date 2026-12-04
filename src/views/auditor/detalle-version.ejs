@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= tituloPagina %></title>
   <link rel="stylesheet" href="/css/auditor.css">
+<link rel="stylesheet" href="/css/responsive.css">
 </head>
 <body>
   <header class="top-header">
@@ -51,14 +52,27 @@
           <div class="span-all"><strong>Descripción del cambio:</strong><%= version.DescripcionCambio %></div>
         </div>
 
-        <div class="preview-box">
-          <div>
-            <%= version.Codigo %>_<%= version.versionTexto %>.pdf<br>
-            (Vista previa del documento)
+        <% const urlArchivo = '/auditor/documentos/' + version.IdDocumento + '/archivo?version=' + encodeURIComponent(version.Version); %>
+        <% if (version.tieneVistaPrevia) { %>
+          <iframe class="pdf-frame" src="<%= urlArchivo %>" title="Vista previa de <%= version.Codigo %>"></iframe>
+        <% } else { %>
+          <div class="preview-box">
+            <div>
+              <% if (version.tieneArchivo) { %>
+                Este archivo es DOCX y no se puede previsualizar.<br>Usa "Descargar archivo".
+              <% } else { %>
+                Esta versión no tiene un archivo cargado.
+              <% } %>
+            </div>
           </div>
-        </div>
+        <% } %>
 
-        <a href="/auditor/documentos" class="btn-back">Volver</a>
+        <div class="action-row">
+          <% if (version.tieneArchivo) { %>
+            <a href="<%= urlArchivo %>&descargar=1" class="btn-outline">Descargar archivo</a>
+          <% } %>
+          <a href="/auditor/documentos" class="btn-back">Volver</a>
+        </div>
       </div>
 
       <div class="detail-card">

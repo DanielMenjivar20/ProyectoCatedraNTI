@@ -1,0 +1,132 @@
+<%- include('partials/encabezado') %>
+      <h1 class="page-title">Catálogo de documentos SGC</h1>
+
+      <form class="filter-bar" action="/responsable/documentos" method="GET">
+        <div class="search-box">
+          <input type="text" name="buscar" value="<%= filtros.buscar %>" placeholder="Buscar por código, título, versión o palabra clave" aria-label="Buscar documento por código, título, versión o palabra clave">
+        </div>
+        <select name="tipo" aria-label="Filtrar por tipo">
+          <option value="">Filtrar por tipo</option>
+          <% tiposDisponibles.forEach(function(tipo) { %><option value="<%= tipo %>" <%= filtros.tipo === tipo ? 'selected' : '' %>><%= tipo %></option><% }); %>
+        </select>
+        <select name="estado" aria-label="Filtrar por estado">
+          <option value="">Filtrar por Estado</option>
+          <% estadosDisponibles.forEach(function(estado) { %><option value="<%= estado %>" <%= filtros.estado === estado ? 'selected' : '' %>><%= estado %></option><% }); %>
+        </select>
+        <select name="proceso" aria-label="Filtrar por proceso">
+          <option value="">Filtrar por proceso</option>
+          <% procesosDelResponsable.forEach(function(proceso) { %><option value="<%= proceso.IdProceso %>" <%= filtros.proceso === proceso.IdProceso ? 'selected' : '' %>><%= proceso.NombreProceso %></option><% }); %>
+        </select>
+        <button type="submit" class="btn-filter">Filtrar</button>
+        <% if (filtros.buscar || filtros.tipo || filtros.estado || filtros.proceso) { %><a href="/responsable/documentos" class="btn-clear">Limpiar</a><% } %>
+        <button type="button" class="btn-primary btn-nuevo" data-abrir-modal="modalDocumento">⊕ Nuevo Documento</button>
+      </form>
+
+      <% if (procesosDelResponsable.length === 0) { %>
+        <div class="alert alert-info">Todavía no tienes procesos a cargo. Crea un proceso en "Procesos SGC" para poder registrar documentos.</div>
+      <% } %>
+
+      <div class="table-card table-scroll">
+        <table class="doc-table">
+          <thead><tr><th>Código</th><th>Título</th><th>Tipo</th><th>Proceso</th><th>Versión</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <% if (documentos.length > 0) { %>
+              <% documentos.forEach(function(documento) { %>
+                <tr>
+                  <td><%= documento.Codigo %></td>
+                  <td><%= documento.Titulo %></td>
+                  <td><%= documento.Tipo %></td>
+                  <td><%= documento.Proceso %></td>
+                  <td><%= documento.versionTexto %></td>
+                  <td><span class="badge <%= documento.claseEstado %>" <% if (documento.estaRechazado) { %>title="<%= documento.ObservacionesRechazo %>"<% } %>><%= documento.estadoTexto %></span></td>
+                  <td class="actions-cell">
+                    <a href="/responsable/documentos/<%= documento.IdDocumento %>" class="action-link">[Ver]</a>
+
+                    <% if (documento.esAprobado) { %>
+                      <button type="button" class="link-button link-success"
+                        data-abrir-modal="modalNuevaVersion"
+                        data-titulo="Nueva versión de <%= documento.Codigo %>"
+                        data-accion="/responsable/documentos/<%= documento.IdDocumento %>/nueva-version"
+                        data-valores="<%= JSON.stringify({ versionNueva: 'v' + (parseInt(documento.Version, 10) + 1) + '.0', palabrasClave: documento.PalabrasClave || '' }) %>">[Nueva versión]</button>
+                    <% } %>
+
+                    <% if (documento.esBorrador) { %>
+                      <button type="button" class="link-button" data-id="<%= documento.IdDocumento %>"
+                        data-abrir-modal="modalDocumento"
+                        data-titulo="Editar Documento"
+                        data-accion="/responsable/documentos/<%= documento.IdDocumento %>/editar"
+                        data-bloquear="<%= documento.esPrimeraVersion ? 'codigo,versionVisible' : 'codigo,titulo,tipo,idProceso,versionVisible' %>"
+                        data-valores="<%= JSON.stringify({ codigo: documento.Codigo, titulo: documento.Titulo, tipo: documento.Tipo, idProceso: documento.IdProceso, versionVisible: documento.versionTexto, palabrasClave: documento.PalabrasClave || '', descripcion: documento.Descripcion || '' }) %>">[Editar]</button>
+                      <form class="inline-form" action="/responsable/documentos/<%= documento.IdDocumento %>/enviar-revision" method="POST">
+                        <button type="submit" class="link-button link-warning">[Enviar a revisión]</button>
+                      </form>
+                      <form class="inline-form" action="/responsable/documentos/<%= documento.IdDocumento %>/eliminar" method="POST" onsubmit="return confirm('¿Eliminar el borrador <%= documento.Codigo %>?');">
+                        <button type="submit" class="link-button link-danger">[Eliminar]</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr><td colspan="7" class="empty-row">No hay documentos registrados con los filtros seleccionados.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <dialog id="modalDocumento" class="modal modal-wide">
+        <div class="modal-header"><h2 data-titulo-modal data-titulo-crear="Nuevo Documento">Nuevo Documento</h2><button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar">✕</button></div>
+        <form method="POST" enctype="multipart/form-data" data-accion-crear="/responsable/documentos" class="modal-body">
+          <div class="form-grid">
+            <div><label for="codigo">Código del documento</label><input id="codigo" name="codigo" placeholder="MAN-CAL-001" required maxlength="30"></div>
+            <div><label for="titulo">Título del documento</label><input id="titulo" name="titulo" required maxlength="180"></div>
+            <div>
+              <label for="tipo">Tipo de documento</label>
+              <select id="tipo" name="tipo" required>
+                <option value="">Seleccione un tipo</option>
+                <% tiposDisponibles.forEach(function(tipo) { %><option value="<%= tipo %>"><%= tipo %></option><% }); %>
+              </select>
+            </div>
+            <div>
+              <label for="idProceso">Proceso SGC asociado</label>
+              <select id="idProceso" name="idProceso" required>
+                <option value="">Seleccione un proceso</option>
+                <% procesosDelResponsable.forEach(function(proceso) { %><option value="<%= proceso.IdProceso %>"><%= proceso.NombreProceso %></option><% }); %>
+              </select>
+            </div>
+            <div><label for="versionVisible">Versión inicial</label><input id="versionVisible" name="versionVisible" value="v1.0" disabled></div>
+            <div><label for="archivo">Archivo del documento (PDF o DOCX)</label><input id="archivo" name="archivo" type="file" accept=".pdf,.docx"></div>
+          </div>
+          <label for="palabrasClave">Palabras clave (opcional)</label>
+          <input id="palabrasClave" name="palabrasClave" maxlength="250" placeholder="calidad, iso 9001">
+          <label for="descripcion">Descripción del documento</label>
+          <textarea id="descripcion" name="descripcion" rows="3" required maxlength="400"></textarea>
+          <p class="form-hint">Si no subes un archivo nuevo al editar, se conserva el actual. Para enviar a revisión el archivo es obligatorio.</p>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" data-cerrar-modal>Cancelar</button>
+            <button type="submit" name="accion" value="borrador" class="btn-gray">Guardar como borrador</button>
+            <button type="submit" name="accion" value="revision" class="btn-primary">Enviar a revisión</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="modalNuevaVersion" class="modal">
+        <div class="modal-header"><h2 data-titulo-modal data-titulo-crear="Nueva versión">Nueva versión</h2><button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar">✕</button></div>
+        <form method="POST" enctype="multipart/form-data" data-accion-crear="#" class="modal-body">
+          <p class="form-hint">La versión actual queda guardada en el historial. Los cambios se aplican al aprobarse la nueva versión.</p>
+          <label for="versionNueva">Nueva versión</label>
+          <input id="versionNueva" name="versionNueva" disabled>
+          <label for="archivoNuevaVersion">Archivo de la nueva versión (PDF o DOCX)</label>
+          <input id="archivoNuevaVersion" name="archivo" type="file" accept=".pdf,.docx">
+          <label for="palabrasClaveNuevaVersion">Palabras clave (opcional)</label>
+          <input id="palabrasClaveNuevaVersion" name="palabrasClave" maxlength="250">
+          <label for="descripcionNuevaVersion">Descripción del cambio</label>
+          <textarea id="descripcionNuevaVersion" name="descripcion" rows="3" required maxlength="400"></textarea>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" data-cerrar-modal>Cancelar</button>
+            <button type="submit" name="accion" value="borrador" class="btn-gray">Guardar como borrador</button>
+            <button type="submit" name="accion" value="revision" class="btn-primary">Enviar a revisión</button>
+          </div>
+        </form>
+      </dialog>
+<%- include('partials/pie') %>

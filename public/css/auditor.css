@@ -116,3 +116,28 @@
   .info-grid { grid-template-columns: 1fr; }
   .info-grid > div { border-right: none; }
 }
+
+.pdf-frame {
+  display: block;
+  width: 100%;
+  height: 560px;
+  border: 1.5px solid #111111;
+  background-color: #ffffff;
+  margin-bottom: 18px;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-outline {
+  display: inline-block;
+  padding: 10px 22px;
+  background-color: #ffffff;
+  color: #320096;
+  border: 1.5px solid #320096;
+  text-decoration: none;
+  font-weight: 700;
+}

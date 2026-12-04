@@ -1,0 +1,41 @@
+<%- include('partials/encabezado') %>
+      <h1 class="page-title">Historial de versiones de documentos</h1>
+
+      <form class="filter-bar" action="/responsable/historial" method="GET">
+        <div class="search-box">
+          <input type="text" name="buscar" value="<%= filtros.buscar %>" placeholder="Buscar por código, título o versión" aria-label="Buscar por código, título o versión">
+        </div>
+        <select name="estado" aria-label="Filtrar por estado">
+          <option value="">Filtrar por Estado</option>
+          <% estadosDisponibles.forEach(function(estado) { %><option value="<%= estado %>" <%= filtros.estado === estado ? 'selected' : '' %>><%= estado %></option><% }); %>
+        </select>
+        <button type="submit" class="btn-filter">Filtrar</button>
+        <% if (filtros.buscar || filtros.estado) { %><a href="/responsable/historial" class="btn-clear">Limpiar</a><% } %>
+      </form>
+
+      <div class="table-card table-scroll">
+        <table class="doc-table">
+          <thead><tr><th>Código</th><th>Título del documento</th><th>Versión</th><th>Estado</th><th>Fecha</th><th>Descripción del cambio</th><th>Acción</th></tr></thead>
+          <tbody>
+            <% if (versiones.length > 0) { %>
+              <% versiones.forEach(function(version) { %>
+                <tr>
+                  <td><%= version.Codigo %></td>
+                  <td><%= version.Titulo %></td>
+                  <td><%= version.versionTexto %></td>
+                  <td><span class="badge <%= version.claseEstado %>"><%= version.estadoTexto %></span></td>
+                  <td><%= version.fechaTexto %></td>
+                  <td class="text-left"><%= version.DescripcionCambio %></td>
+                  <td>
+                    <a href="/responsable/documentos/<%= version.IdDocumento %>" class="action-link">[Ver]</a>
+                    <% if (version.puedeCorregir) { %><a href="/responsable/documentos?editar=<%= version.IdDocumento %>" class="action-link link-warning">[Corregir]</a><% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr><td colspan="7" class="empty-row">No hay versiones registradas con los filtros seleccionados.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+<%- include('partials/pie') %>

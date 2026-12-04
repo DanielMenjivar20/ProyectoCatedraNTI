@@ -12,6 +12,9 @@ function obtenerRutaInicioPorRol(rol) {
   if (rolNormalizado === 'auditor interno' || rolNormalizado === 'auditor') {
     return '/auditor/documentos';
   }
+   if (rolNormalizado.includes('responsable')) {
+    return '/responsable/dashboard';
+  }
   return '/login';
 }
 

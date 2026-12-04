@@ -1,4 +1,6 @@
+const path = require('path');
 const { sql, poolPromise } = require('../config/db');
+const { CARPETA_ARCHIVOS } = require('../middlewares/uploadMiddleware');
 
 // El auditor solo consulta versiones que ya salieron de borrador (RF3).
 const ESTADOS_AUDITABLES = ['Aprobado', 'En Revision', 'Obsoleto'];
@@ -78,6 +80,8 @@ function prepararVersionParaVista(version) {
     estadoTexto: obtenerEtiquetaEstado(version.Estado),
     claseEstado: obtenerClaseEstado(version.Estado),
     fechaTexto: formatearFecha(version.Fecha),
+    tieneArchivo: Boolean(version.RutaArchivo),
+    tieneVistaPrevia: Boolean(version.RutaArchivo) && String(version.RutaArchivo).toLowerCase().endsWith('.pdf'),
   };
 }
 
@@ -211,7 +215,45 @@ async function verVersionAuditor(req, res) {
   }
 }
 
+// Entrega el archivo de una versión: PDF en línea (vista previa) o descarga si se pide con ?descargar=1
+async function getArchivoVersionAuditor(req, res) {
+  const idDocumento = Number.parseInt(req.params.id, 10);
+  const numeroVersionSolicitada = (req.query.version || '').trim();
+  const rutaDeRegreso = Number.isInteger(idDocumento) ? `/auditor/documentos/${idDocumento}` : '/auditor/documentos';
+
+  try {
+    const pool = await poolPromise;
+    const result = await pool
+      .request()
+      .input('idDocumento', sql.Int, idDocumento)
+      .query(`
+        SELECT * FROM (${CONSULTA_VERSIONES_AUDITABLES}) AS VersionesAuditables
+        WHERE IdDocumento = @idDocumento
+        ORDER BY Fecha DESC
+      `);
+    const version =
+      result.recordset.find((item) => String(item.Version).trim() === numeroVersionSolicitada) || result.recordset[0];
+
+    if (!version || !version.RutaArchivo) return res.redirect(rutaDeRegreso);
+
+    const rutaDelArchivo = path.join(CARPETA_ARCHIVOS, path.basename(version.RutaArchivo));
+    const manejarErrorDeArchivo = (error) => {
+      if (error && !res.headersSent) res.redirect(rutaDeRegreso);
+    };
+
+    if (req.query.descargar === '1') {
+      const nombreDescarga = `${version.Codigo}_v${String(version.Version).trim()}${path.extname(version.RutaArchivo)}`;
+      return res.download(rutaDelArchivo, nombreDescarga, manejarErrorDeArchivo);
+    }
+    return res.sendFile(rutaDelArchivo, manejarErrorDeArchivo);
+  } catch (error) {
+    console.error('Error al servir el archivo para el auditor:', error);
+    return res.redirect(rutaDeRegreso);
+  }
+}
+
 module.exports = {
   getDocumentosHistorialAuditor,
   verVersionAuditor,
+  getArchivoVersionAuditor,
 };

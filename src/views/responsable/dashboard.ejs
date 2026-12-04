@@ -1,0 +1,47 @@
+<%- include('partials/encabezado') %>
+      <h1 class="page-title">Panel Principal del Responsable de Proceso</h1>
+      <p class="page-subtitle">Resumen de mis procesos y documentos</p>
+
+      <section class="panel">
+        <h2 class="section-title">Acciones rápidas</h2>
+        <div class="action-row">
+          <a href="/responsable/procesos?nuevo=1" class="btn-primary">⊕ Nuevo Proceso</a>
+          <a href="/responsable/documentos?nuevo=1" class="btn-primary">⊕ Nuevo Documento</a>
+        </div>
+      </section>
+
+      <div class="two-columns">
+        <section class="panel">
+          <h2 class="section-title">Estado de Documentación SGC - Mis documentos</h2>
+          <% barras.forEach(function(barra) { %>
+            <div class="bar-item">
+              <div class="bar-label"><span><%= barra.etiqueta %> (<%= barra.cantidad %>)</span><span><%= barra.porcentaje %>%</span></div>
+              <div class="bar-track"><div class="bar-fill" data-ancho="<%= barra.porcentaje %>" data-color="<%= barra.color %>"></div></div>
+            </div>
+          <% }); %>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-title">Actividad Reciente</h2>
+          <div class="table-scroll">
+            <table class="doc-table">
+              <thead><tr><th>Documento</th><th>Acción</th><th>Fecha</th><th>Observaciones</th></tr></thead>
+              <tbody>
+                <% if (actividadReciente.length > 0) { %>
+                  <% actividadReciente.forEach(function(actividad) { %>
+                    <tr>
+                      <td><%= actividad.documento %></td>
+                      <td><%= actividad.accion %></td>
+                      <td><%= actividad.fechaTexto %></td>
+                      <td class="text-left"><%= actividad.observaciones %></td>
+                    </tr>
+                  <% }); %>
+                <% } else { %>
+                  <tr><td colspan="4" class="empty-row">Todavía no hay actividad en tus documentos.</td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+<%- include('partials/pie') %>

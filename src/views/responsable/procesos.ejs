@@ -1,0 +1,72 @@
+<%- include('partials/encabezado') %>
+      <h1 class="page-title">Gestión de procesos del SGC</h1>
+
+      <form class="filter-bar" action="/responsable/procesos" method="GET">
+        <div class="search-box">
+          <input type="text" name="buscar" value="<%= filtros.buscar %>" placeholder="Buscar proceso por código o nombre" aria-label="Buscar proceso por código o nombre">
+        </div>
+        <select name="area" aria-label="Filtrar por área">
+          <option value="">Filtrar por Área</option>
+          <% areasDisponibles.forEach(function(area) { %>
+            <option value="<%= area %>" <%= filtros.area === area ? 'selected' : '' %>><%= area %></option>
+          <% }); %>
+        </select>
+        <button type="submit" class="btn-filter">Filtrar</button>
+        <% if (filtros.buscar || filtros.area) { %><a href="/responsable/procesos" class="btn-clear">Limpiar</a><% } %>
+        <button type="button" class="btn-primary btn-nuevo" data-abrir-modal="modalProceso">⊕ Nuevo Proceso</button>
+      </form>
+
+      <div class="table-card table-scroll">
+        <table class="doc-table">
+          <thead><tr><th>Código</th><th>Nombre del proceso</th><th>Área (departamento)</th><th>Responsable</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <% if (procesos.length > 0) { %>
+              <% procesos.forEach(function(proceso) { %>
+                <tr>
+                  <td><%= proceso.CodigoProceso %></td>
+                  <td><%= proceso.NombreProceso %></td>
+                  <td><%= proceso.Area %></td>
+                  <td><%= proceso.Responsable || '—' %></td>
+                  <td>
+                    <% if (proceso.IdResponsable === idUsuarioActual) { %>
+                      <button type="button" class="link-button"
+                        data-abrir-modal="modalProceso"
+                        data-titulo="Editar Proceso"
+                        data-accion="/responsable/procesos/<%= proceso.IdProceso %>/editar"
+                        data-valores="<%= JSON.stringify({ codigoProceso: proceso.CodigoProceso, nombreProceso: proceso.NombreProceso, area: proceso.Area, idResponsable: proceso.IdResponsable }) %>">[Editar]</button>
+                      <form class="inline-form" action="/responsable/procesos/<%= proceso.IdProceso %>/eliminar" method="POST" onsubmit="return confirm('¿Eliminar el proceso <%= proceso.CodigoProceso %>?');">
+                        <button type="submit" class="link-button link-danger">[Eliminar]</button>
+                      </form>
+                    <% } else { %>—<% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr><td colspan="5" class="empty-row">No hay procesos registrados todavía. Crea el primero con "Nuevo Proceso".</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <dialog id="modalProceso" class="modal">
+        <div class="modal-header"><h2 data-titulo-modal data-titulo-crear="Nuevo Proceso">Nuevo Proceso</h2><button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar">✕</button></div>
+        <form method="POST" data-accion-crear="/responsable/procesos" class="modal-body">
+          <label for="codigoProceso">Código del proceso</label>
+          <input id="codigoProceso" name="codigoProceso" placeholder="PRC-XXX" required maxlength="20">
+          <label for="nombreProceso">Nombre del proceso</label>
+          <input id="nombreProceso" name="nombreProceso" required maxlength="120">
+          <label for="areaProceso">Área del proceso</label>
+          <input id="areaProceso" name="area" required maxlength="100">
+          <label for="idResponsable">Responsable del proceso</label>
+          <select id="idResponsable" name="idResponsable" required>
+            <% responsablesDisponibles.forEach(function(responsable) { %>
+              <option value="<%= responsable.IdUsuario %>" <%= responsable.IdUsuario === idUsuarioActual ? 'selected' : '' %>><%= responsable.NombreCompleto %></option>
+            <% }); %>
+          </select>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" data-cerrar-modal>Cancelar</button>
+            <button type="submit" class="btn-primary" data-texto-crear="Crear proceso" data-texto-editar="Guardar">Crear proceso</button>
+          </div>
+        </form>
+      </dialog>
+<%- include('partials/pie') %>
