@@ -14,6 +14,7 @@ const {
   APLICAR_DESCRIPCION,
   EXPRESION_RECHAZADO,
 } = require('../services/consultasDocumentosService');
+const { convertirDocxAHtml } = require('./documentosController');
 const { renderizarVistaResponsable, redirigirConMensaje, redirigirConError } = require('../utils/responsableVistas');
 
 const RUTA_DOCUMENTOS = '/responsable/documentos';
@@ -186,6 +187,10 @@ async function getDetalleDocumento(req, res) {
       fechaTexto: formatearFecha(evento.FechaEvento),
     }));
 
+    // Vista previa de Word: se convierte el DOCX a HTML (el PDF se sigue mostrando directo).
+    const esDocx = Boolean(documento.RutaArchivo) && documento.RutaArchivo.toLowerCase().endsWith('.docx');
+    const docxHtml = esDocx ? await convertirDocxAHtml(path.join(CARPETA_ARCHIVOS, path.basename(documento.RutaArchivo))) : null;
+
     return renderizarVistaResponsable(req, res, 'responsable/detalle-documento', {
       tituloPagina: `${documento.Codigo} - ${documento.Titulo} | SGC`,
       seccionActiva: 'documentos',
@@ -193,6 +198,7 @@ async function getDetalleDocumento(req, res) {
       versiones,
       eventos,
       tieneVistaPrevia: Boolean(documento.RutaArchivo) && documento.RutaArchivo.toLowerCase().endsWith('.pdf'),
+      docxHtml,
     });
   } catch (error) {
     console.error('Error al consultar el detalle del documento:', error);

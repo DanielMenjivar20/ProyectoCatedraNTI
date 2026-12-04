@@ -274,20 +274,14 @@
                     <td>
                       <div class="doc-actions">
                         <% if (estadoLower.includes('revis')) { %>
-                          <button type="button" class="doc-link link-revisar btn-revisar" data-index="<%= idx %>">
-                            [Revisar]
-                          </button>
+                          <a href="/admin/documentos/<%= doc.id %>" class="doc-link link-revisar">[Revisar]</a>
                         <% } else if (estadoLower.includes('aprob')) { %>
-                          <button type="button" class="doc-link link-ver btn-ver" data-index="<%= idx %>">
-                            [Ver]
-                          </button>
+                          <a href="/admin/documentos/<%= doc.id %>" class="doc-link link-ver">[Ver]</a>
                           <button type="button" class="doc-link link-obsoleto btn-obsoleto" data-index="<%= idx %>">
                             [Obsoleto]
                           </button>
                         <% } else { %>
-                          <button type="button" class="doc-link link-ver btn-ver" data-index="<%= idx %>">
-                            [Ver]
-                          </button>
+                          <a href="/admin/documentos/<%= doc.id %>" class="doc-link link-ver">[Ver]</a>
                         <% } %>
                       </div>
                     </td>
@@ -299,33 +293,6 @@
         </div>
       </section>
     </main>
-  </div>
-
-  <!-- Modal Ver Documento -->
-  <div class="modal-backdrop" id="modalVerDoc" aria-hidden="true">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloVerDoc">
-      <div class="modal-header">
-        <h3 id="tituloVerDoc">Detalle del Documento</h3>
-        <button type="button" class="modal-close" id="btnCerrarVerDoc" aria-label="Cerrar">&times;</button>
-      </div>
-      <div class="modal-form">
-        <div class="detalle-grid">
-          <div class="detalle-item"><strong>Código</strong><span id="verCodigo"></span></div>
-          <div class="detalle-item"><strong>Versión</strong><span id="verVersion"></span></div>
-          <div class="detalle-item"><strong>Título</strong><span id="verTitulo"></span></div>
-          <div class="detalle-item"><strong>Estado</strong><span id="verEstado"></span></div>
-          <div class="detalle-item"><strong>Tipo</strong><span id="verTipo"></span></div>
-          <div class="detalle-item"><strong>Proceso</strong><span id="verProceso"></span></div>
-        </div>
-        <div class="form-group">
-          <strong>Observaciones / Notas</strong>
-          <p id="verObservaciones" style="margin: 6px 0 0; color: #374151;"></p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn-guardar" id="btnAceptarVerDoc">Cerrar</button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- Modal Revisar / Cambiar Estado Documento -->
@@ -342,7 +309,6 @@
           <label for="selectEstadoDoc">Nuevo estado</label>
           <select id="selectEstadoDoc" name="estado" required>
             <option value="Aprobado">Aprobado</option>
-            <option value="En revisión">En revisión</option>
             <option value="Obsoleto">Obsoleto</option>
           </select>
         </div>
@@ -399,35 +365,6 @@
       filtroEstado?.addEventListener('change', aplicarFiltros);
       filtroProceso?.addEventListener('change', aplicarFiltros);
 
-      const modalVer = document.getElementById('modalVerDoc');
-      const abrirVer = (doc) => {
-        document.getElementById('verCodigo').textContent = doc.codigo;
-        document.getElementById('verVersion').textContent = doc.version;
-        document.getElementById('verTitulo').textContent = doc.titulo;
-        document.getElementById('verEstado').textContent = doc.estado;
-        document.getElementById('verTipo').textContent = doc.tipo;
-        document.getElementById('verProceso').textContent = doc.proceso;
-        document.getElementById('verObservaciones').textContent = doc.observaciones || 'Sin observaciones registradas.';
-        modalVer?.classList.add('open');
-        modalVer?.setAttribute('aria-hidden', 'false');
-      };
-      const cerrarVer = () => {
-        modalVer?.classList.remove('open');
-        modalVer?.setAttribute('aria-hidden', 'true');
-      };
-
-      document.querySelectorAll('.btn-ver').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const doc = docsData[Number(btn.dataset.index)];
-          if (doc) abrirVer(doc);
-        });
-      });
-      document.getElementById('btnCerrarVerDoc')?.addEventListener('click', cerrarVer);
-      document.getElementById('btnAceptarVerDoc')?.addEventListener('click', cerrarVer);
-      modalVer?.addEventListener('click', (e) => {
-        if (e.target === modalVer) cerrarVer();
-      });
-
       const modalEstado = document.getElementById('modalEstadoDoc');
       const formEstado = document.getElementById('formEstadoDoc');
       const selectEstado = document.getElementById('selectEstadoDoc');
@@ -446,19 +383,6 @@
         modalEstado?.classList.remove('open');
         modalEstado?.setAttribute('aria-hidden', 'true');
       };
-
-      document.querySelectorAll('.btn-revisar').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const doc = docsData[Number(btn.dataset.index)];
-          if (!doc) return;
-          abrirEstado(
-            doc,
-            'Aprobado',
-            'Revisar Documento',
-            `Documento: <strong>${doc.codigo} — ${doc.titulo}</strong>`
-          );
-        });
-      });
 
       document.querySelectorAll('.btn-obsoleto').forEach((btn) => {
         btn.addEventListener('click', () => {

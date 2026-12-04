@@ -60,8 +60,10 @@
         <div class="preview-box">
           <% if (tieneVistaPrevia) { %>
             <iframe src="/responsable/documentos/<%= documento.IdDocumento %>/archivo" title="Vista previa del documento"></iframe>
+          <% } else if (docxHtml) { %>
+            <iframe sandbox srcdoc="<%= docxHtml %>" title="Vista previa del documento"></iframe>
           <% } else { %>
-            <div><%= documento.Codigo %>_<%= documento.versionTexto %><br>(<%= documento.RutaArchivo ? 'Vista previa disponible solo para PDF. Usa Descargar.' : 'Todavía no se ha subido el archivo.' %>)</div>
+            <div><%= documento.Codigo %>_<%= documento.versionTexto %><br>(<%= documento.RutaArchivo ? 'No se pudo generar la vista previa. Usa Descargar.' : 'Todavía no se ha subido el archivo.' %>)</div>
           <% } %>
         </div>
 

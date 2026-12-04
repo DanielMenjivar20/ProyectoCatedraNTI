@@ -1,4 +1,5 @@
 const { poolPromise, sql } = require('../config/db');
+const { APLICAR_DESCRIPCION } = require('../services/consultasDocumentosService');
 
 function normalizarRol(rolRaw) {
   const r = String(rolRaw || 'Administrador').trim().toLowerCase();
@@ -29,7 +30,7 @@ function obtenerMenuHistorial(rol) {
     { texto: 'Principal', href: '/admin/dashboard', clave: 'dashboard' },
     { texto: 'Usuarios y Roles', href: '/admin/usuarios', clave: 'usuarios' },
     { texto: 'Documentos', href: '/admin/documentos', clave: 'documentos' },
-    { texto: 'Historial', href: '/historial', clave: 'historial' }
+    { texto: 'Historial', href: '/admin/historial', clave: 'historial' }
   ];
 }
 
@@ -92,9 +93,11 @@ function formatearFecha(valor) {
   if (!valor) return '—';
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return String(valor);
-  const dia = String(fecha.getDate()).padStart(2, '0');
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  const anio = fecha.getFullYear();
+  // SQL Server guarda la hora local en DATETIME2 y el driver la entrega como UTC: se leen los campos UTC
+  // para mostrar exactamente la fecha guardada (con getDate() la fecha se corría un día de madrugada).
+  const dia = String(fecha.getUTCDate()).padStart(2, '0');
+  const mes = String(fecha.getUTCMonth() + 1).padStart(2, '0');
+  const anio = fecha.getUTCFullYear();
   return `${dia}/${mes}/${anio}`;
 }
 
@@ -140,6 +143,58 @@ async function obtenerRegistrosHistorial(pool, esquema) {
   });
 }
 
+// Versiones emitidas (Aprobado u Obsoleto), como en el mockup del administrador:
+// las guardadas en VersionesDocumento más la versión actual de cada documento que todavía no tiene fila allí.
+async function obtenerVersionesEmitidas(pool) {
+  const result = await pool.request().query(`
+    SELECT * FROM (
+      SELECT
+        d.IdDocumento, d.CodigoDocumento AS Codigo, d.Titulo, p.NombreProceso AS Proceso,
+        v.NumeroVersion AS Version, v.EstadoVersion AS Estado, v.FechaCambio AS Fecha,
+        u.UsuarioLogin AS Responsable, v.DescripcionCambio AS Descripcion,
+        ROW_NUMBER() OVER (PARTITION BY v.IdDocumento, v.NumeroVersion ORDER BY v.IdVersion DESC) AS Orden
+      FROM VersionesDocumento v
+      INNER JOIN Documentos d ON d.IdDocumento = v.IdDocumento
+      INNER JOIN Procesos p ON p.IdProceso = d.IdProceso
+      INNER JOIN Usuarios u ON u.IdUsuario = v.IdAutor
+
+      UNION ALL
+
+      SELECT
+        d.IdDocumento, d.CodigoDocumento, d.Titulo, p.NombreProceso,
+        d.VersionActual, d.Estado, COALESCE(d.FechaAprobacion, d.FechaActualizacion),
+        u.UsuarioLogin, COALESCE(descripcion.Observacion, N'Versión actual del documento'), CAST(1 AS BIGINT)
+      FROM Documentos d
+      INNER JOIN Procesos p ON p.IdProceso = d.IdProceso
+      INNER JOIN Usuarios u ON u.IdUsuario = d.IdCreador
+      ${APLICAR_DESCRIPCION}
+      WHERE d.Estado IN ('Aprobado', 'Obsoleto')
+        AND NOT EXISTS (
+          SELECT 1 FROM VersionesDocumento v2
+          WHERE v2.IdDocumento = d.IdDocumento AND v2.NumeroVersion = d.VersionActual
+        )
+    ) AS Emitidas
+    WHERE Orden = 1
+    ORDER BY Codigo ASC, Fecha DESC, Version DESC
+  `);
+
+  return result.recordset.map((r) => {
+    const numero = String(r.Version || '').trim();
+    return {
+      id: r.IdDocumento,
+      codigo: r.Codigo,
+      titulo: r.Titulo,
+      proceso: r.Proceso,
+      version: numero.toLowerCase().startsWith('v') ? numero : `v${numero}`,
+      estado: r.Estado,
+      fecha: formatearFecha(r.Fecha),
+      responsable: r.Responsable,
+      descripcionCambio: r.Descripcion || '—',
+      urlVer: `/admin/documentos/${r.IdDocumento}?desde=historial&version=${encodeURIComponent(numero)}`,
+    };
+  });
+}
+
 async function renderHistorial(req, res, errorMsg = null) {
   const usuarioSesion = req.session?.usuario || { nombre: 'Administrador', rol: 'Administrador' };
   const rol = normalizarRol(usuarioSesion.rol);
@@ -148,8 +203,7 @@ async function renderHistorial(req, res, errorMsg = null) {
   let registros = [];
   try {
     const pool = await poolPromise;
-    const esquema = await detectarEsquemaHistorial(pool);
-    registros = await obtenerRegistrosHistorial(pool, esquema);
+    registros = await obtenerVersionesEmitidas(pool);
   } catch (error) {
     console.error('Error al cargar historial de documentos:', error);
     errorMsg = errorMsg || `No se pudo cargar el historial desde SQL Server: ${error.message}`;
@@ -173,6 +227,11 @@ async function renderHistorial(req, res, errorMsg = null) {
 }
 
 async function getHistorial(req, res) {
+  const rol = normalizarRol(req.session?.usuario?.rol);
+  if (rol === 'Responsable de proceso') return res.redirect('/responsable/historial');
+  if (rol === 'Auditor Interno') return res.redirect('/auditor/documentos');
+  const rolCrudo = String(req.session?.usuario?.rol || '').trim().toLowerCase();
+  if (rolCrudo.includes('lector')) return res.redirect('/lector/documentos');
   return renderHistorial(req, res, null);
 }
 
