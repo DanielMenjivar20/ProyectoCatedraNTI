@@ -49,44 +49,28 @@ async function detectarEsquemaDocumentos(pool) {
   };
 }
 
-async function obtenerDocumentos(pool, esquema) {
-  const result = await pool.request().query(`SELECT * FROM [${esquema.tabla}]`);
+// [ACTUALIZADO - ADMIN] El catálogo ahora se lee con un JOIN real (Documentos + Procesos).
+// Antes se hacía SELECT * y se "adivinaba" el nombre de las columnas: no encontraba CodigoDocumento
+// (mostraba DOC-1, DOC-2...) ni el nombre del proceso (mostraba "General"). Ahora muestra lo que pide el mockup.
+async function obtenerDocumentos(pool) {
+  const result = await pool.request().query(`
+    SELECT d.IdDocumento, d.CodigoDocumento, d.Titulo, d.TipoDocumento, d.VersionActual, d.Estado,
+           p.NombreProceso
+    FROM Documentos d
+    INNER JOIN Procesos p ON p.IdProceso = d.IdProceso
+    ORDER BY d.CodigoDocumento ASC
+  `);
 
-  return result.recordset.map((d, idx) => {
-    const getVal = (col, fallbackList = []) => {
-      if (col && d[col] !== undefined) return d[col];
-      for (const k of fallbackList) {
-        if (d[k] !== undefined) return d[k];
-      }
-      return '';
-    };
-
-    const codigo = String(getVal(esquema.colCodigo, ['Codigo', 'codigo']) || `DOC-${idx + 1}`).trim();
-    const titulo = String(getVal(esquema.colTitulo, ['Titulo', 'titulo', 'Nombre', 'nombre']) || 'Sin título').trim();
-    const tipo = String(getVal(esquema.colTipo, ['Tipo', 'tipo']) || 'General').trim();
-    const proceso = String(getVal(esquema.colProceso, ['Proceso', 'proceso']) || 'General').trim();
-
-    let versionRaw = String(getVal(esquema.colVersion, ['Version', 'version']) || 'v1.0').trim();
-    if (versionRaw && !versionRaw.toLowerCase().startsWith('v')) {
-      versionRaw = `v${versionRaw}`;
-    }
-
-    const estadoRaw = String(getVal(esquema.colEstado, ['Estado', 'estado']) || 'En revisión').trim();
-    const observaciones = String(
-      getVal(esquema.colObservaciones, ['Observaciones', 'observaciones', 'Descripcion']) || ''
-    ).trim();
-
-    return {
-      id: getVal(esquema.colId, ['IdDocumento', 'id_documento', 'Id']) || idx + 1,
-      codigo,
-      titulo,
-      tipo,
-      proceso,
-      version: versionRaw,
-      estado: estadoRaw,
-      observaciones
-    };
-  });
+  return result.recordset.map((d) => ({
+    id: d.IdDocumento,
+    codigo: String(d.CodigoDocumento || '').trim(),
+    titulo: String(d.Titulo || 'Sin título').trim(),
+    tipo: String(d.TipoDocumento || 'General').trim(),
+    proceso: String(d.NombreProceso || 'General').trim(),
+    version: obtenerNumeroVersionConPrefijo(d.VersionActual),
+    estado: obtenerEtiquetaEstado(d.Estado),
+    observaciones: ''
+  }));
 }
 
 async function renderCatalogoAdmin(req, res, errorMsg = null) {
@@ -95,8 +79,7 @@ async function renderCatalogoAdmin(req, res, errorMsg = null) {
 
   try {
     const pool = await poolPromise;
-    const esquema = await detectarEsquemaDocumentos(pool);
-    documentos = await obtenerDocumentos(pool, esquema);
+    documentos = await obtenerDocumentos(pool);
   } catch (error) {
     console.error('Error al cargar catálogo de documentos:', error);
     errorMsg = errorMsg || `No se pudieron cargar los documentos desde SQL Server: ${error.message}`;
@@ -123,39 +106,41 @@ async function getCatalogoDocumentos(req, res) {
   return renderCatalogoAdmin(req, res, null);
 }
 
+// [ACTUALIZADO - ADMIN] Botón [Obsoletar] del catálogo: solo permite pasar un documento Aprobado a Obsoleto,
+// usa la tabla real Documentos, y deja constancia en HistorialEstados (antes no quedaba registro).
 async function postCambiarEstadoDocumento(req, res) {
-  const idDoc = Number(req.params.id);
+  const idDoc = Number.parseInt(req.params.id, 10);
   const nuevoEstado = (req.body.estado || '').trim();
   const observaciones = (req.body.observaciones || '').trim();
 
-  if (!idDoc || !nuevoEstado) {
+  if (!idDoc || nuevoEstado !== 'Obsoleto') {
     return renderCatalogoAdmin(req, res, 'Datos incompletos para actualizar el documento.');
   }
 
   try {
     const pool = await poolPromise;
-    const esquema = await detectarEsquemaDocumentos(pool);
+    const resultado = await ejecutarEnTransaccion(pool, async (transaccion) => {
+      const actual = await new sql.Request(transaccion)
+        .input('idDocumento', sql.Int, idDoc)
+        .query('SELECT Estado FROM Documentos WITH (UPDLOCK, ROWLOCK) WHERE IdDocumento = @idDocumento');
+      if (!actual.recordset[0]) return 'no-existe';
+      if (actual.recordset[0].Estado !== 'Aprobado') return 'no-aprobado';
 
-    if (!esquema.colId || !esquema.colEstado) {
-      throw new Error('La tabla de documentos no tiene columnas de ID o Estado reconocibles.');
-    }
+      await new sql.Request(transaccion)
+        .input('idDocumento', sql.Int, idDoc)
+        .query("UPDATE Documentos SET Estado = 'Obsoleto', FechaActualizacion = SYSDATETIME() WHERE IdDocumento = @idDocumento");
+      await registrarCambioDeEstado(transaccion, {
+        idDocumento: idDoc,
+        estadoAnterior: 'Aprobado',
+        estadoNuevo: 'Obsoleto',
+        observacion: observaciones || null,
+        idUsuario: req.session.usuario.id,
+      });
+      return 'ok';
+    });
 
-    const request = pool.request();
-    const sets = [`[${esquema.colEstado}] = @EstadoVal`];
-    request.input('EstadoVal', sql.NVarChar, nuevoEstado);
-    request.input('IdDocVal', sql.Int, idDoc);
-
-    if (esquema.colObservaciones && observaciones) {
-      sets.push(`[${esquema.colObservaciones}] = @ObsVal`);
-      request.input('ObsVal', sql.NVarChar, observaciones);
-    }
-
-    await request.query(`
-      UPDATE [${esquema.tabla}]
-      SET ${sets.join(', ')}
-      WHERE [${esquema.colId}] = @IdDocVal
-    `);
-
+    if (resultado === 'no-existe') return renderCatalogoAdmin(req, res, 'El documento solicitado no existe.');
+    if (resultado === 'no-aprobado') return renderCatalogoAdmin(req, res, 'Solo se pueden marcar como obsoletos los documentos aprobados.');
     return res.redirect('/admin/documentos');
   } catch (error) {
     console.error('Error al actualizar estado de documento:', error);

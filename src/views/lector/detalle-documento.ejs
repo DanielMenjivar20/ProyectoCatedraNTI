@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= tituloPagina %></title>
+  <link rel="stylesheet" href="/css/lector.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="14" y2="13"/>
+        <line x1="8" y1="17" x2="12" y2="17"/>
+      </svg>
+      <span>Sistema de Gestión Documental SGC</span>
+    </div>
+    <div class="session-info">
+      <span>Rol: Usuario lector</span>
+      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout-wrapper">
+    <aside class="sidebar">
+      <nav aria-label="Menú del lector">
+        <a href="/lector/documentos" class="nav-item active">Documentos vigentes</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <h1 class="page-title">Detalles del Documento <%= documento.Codigo %> - <%= documento.Titulo %></h1>
+
+      <div class="detail-card">
+        <div class="badge-row">
+          <span class="badge badge-aprobado">Aprobado</span>
+          <span class="badge badge-version"><%= documento.versionTexto.toUpperCase() %></span>
+        </div>
+
+        <div class="info-grid">
+          <div><strong>Código:</strong><%= documento.Codigo %></div>
+          <div><strong>Tipo:</strong><%= documento.Tipo %></div>
+          <div><strong>Proceso:</strong><%= documento.Proceso %></div>
+          <div><strong>Fecha de aprobación:</strong><%= documento.fechaAprobacionTexto %></div>
+          <div><strong>Responsable:</strong><%= documento.Responsable %></div>
+          <div><strong>Descripción del documento:</strong><%= documento.Descripcion || '—' %></div>
+        </div>
+
+        <% if (documento.tieneVistaPrevia) { %>
+          <iframe class="pdf-frame" src="/lector/documentos/<%= documento.IdDocumento %>/archivo" title="Vista previa de <%= documento.nombreArchivo %>"></iframe>
+        <% } else if (documento.docxHtml) { %>
+          <iframe class="pdf-frame" sandbox srcdoc="<%= documento.docxHtml %>" title="Vista previa de <%= documento.nombreArchivo %>"></iframe>
+        <% } else { %>
+          <div class="preview-box">
+            <div>
+              <% if (documento.tieneArchivo) { %>
+                <%= documento.nombreArchivo %><br>(No se pudo generar la vista previa)
+              <% } else { %>
+                Este documento no tiene un archivo cargado.
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="action-row">
+          <% if (documento.tieneArchivo) { %>
+            <a href="/lector/documentos/<%= documento.IdDocumento %>/archivo?descargar=1" class="btn-outline">Descargar <%= documento.esDocx ? 'DOCX' : 'PDF' %></a>
+          <% } %>
+          <a href="/lector/documentos" class="btn-back">Volver</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

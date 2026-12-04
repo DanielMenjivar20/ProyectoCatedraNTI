@@ -26,46 +26,36 @@
   <div class="layout-wrapper">
     <aside class="sidebar">
       <nav aria-label="Menú del lector">
-        <a href="/lector/documentos" class="nav-item active">Documentos aprobados</a>
+        <a href="/lector/documentos" class="nav-item active">Documentos vigentes</a>
       </nav>
     </aside>
 
     <main class="main-content">
-      <h1 class="page-title">Documentos aprobados</h1>
+      <h1 class="page-title">Documentos vigentes y aprobados</h1>
 
-      <form class="filter-bar" action="/lector/documentos" method="GET">
+      <div class="filter-bar">
         <div class="search-box">
-          <input
-            type="text"
-            name="buscar"
-            value="<%= filtros.buscar %>"
-            placeholder="Buscar documento por código o título"
-            aria-label="Buscar documento por código o título"
-          >
+          <input type="text" id="buscarDocumento" placeholder="Buscar documento por código o título" aria-label="Buscar documento por código o título">
         </div>
 
-        <select name="tipo" aria-label="Filtrar por tipo">
+        <select id="filtroTipo" aria-label="Filtrar por tipo">
           <option value="">Filtrar por tipo</option>
           <% tiposDisponibles.forEach(function(tipo) { %>
-            <option value="<%= tipo %>" <%= filtros.tipo === tipo ? 'selected' : '' %>><%= tipo %></option>
+            <option value="<%= tipo.toLowerCase() %>"><%= tipo %></option>
           <% }); %>
         </select>
 
-        <select name="proceso" aria-label="Filtrar por proceso">
+        <select id="filtroProceso" aria-label="Filtrar por proceso">
           <option value="">Filtrar por proceso</option>
           <% procesosDisponibles.forEach(function(proceso) { %>
-            <option value="<%= proceso %>" <%= filtros.proceso === proceso ? 'selected' : '' %>><%= proceso %></option>
+            <option value="<%= proceso.toLowerCase() %>"><%= proceso %></option>
           <% }); %>
         </select>
-
-        <button type="submit" class="btn-filter">Filtrar</button>
-        <% if (filtros.buscar || filtros.tipo || filtros.proceso) { %>
-          <a href="/lector/documentos" class="btn-clear">Limpiar</a>
-        <% } %>
-      </form>
+      </div>
 
       <div class="table-card">
-        <table class="doc-table">
+        <div class="table-scroll">
+        <table class="doc-table" id="tablaDocumentos">
           <thead>
             <tr>
               <th>Código</th>
@@ -79,7 +69,11 @@
           <tbody>
             <% if (documentos && documentos.length > 0) { %>
               <% documentos.forEach(function(doc) { %>
-                <tr>
+                <tr
+                  data-search="<%= (doc.Codigo + ' ' + doc.Titulo).toLowerCase() %>"
+                  data-tipo="<%= String(doc.Tipo || '').toLowerCase() %>"
+                  data-proceso="<%= String(doc.Proceso || '').toLowerCase() %>"
+                >
                   <td><%= doc.Codigo %></td>
                   <td><%= doc.Titulo %></td>
                   <td><%= doc.Tipo %></td>
@@ -97,8 +91,31 @@
             <% } %>
           </tbody>
         </table>
+        </div>
       </div>
     </main>
   </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var buscar = document.getElementById('buscarDocumento');
+      var tipo = document.getElementById('filtroTipo');
+      var proceso = document.getElementById('filtroProceso');
+      var filas = document.querySelectorAll('#tablaDocumentos tbody tr[data-search]');
+
+      function filtrar() {
+        var q = buscar.value.trim().toLowerCase();
+        filas.forEach(function (fila) {
+          var ok = (!q || fila.dataset.search.indexOf(q) !== -1) &&
+                   (!tipo.value || fila.dataset.tipo === tipo.value) &&
+                   (!proceso.value || fila.dataset.proceso === proceso.value);
+          fila.style.display = ok ? '' : 'none';
+        });
+      }
+
+      buscar.addEventListener('input', filtrar);
+      tipo.addEventListener('change', filtrar);
+      proceso.addEventListener('change', filtrar);
+    });
+  </script>
 </body>
 </html>

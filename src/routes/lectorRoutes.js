@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getDocumentosAprobados,
   verDocumentoAprobado,
+  getArchivoDocumentoAprobado,
 } = require('../controllers/lectorController');
 const {
   requireAuthenticatedUser,
@@ -23,6 +24,14 @@ router.get(
   requireAuthenticatedUser,
   requireReaderRole,
   verDocumentoAprobado
+);
+
+// Archivo del documento aprobado (vista previa del PDF o descarga)
+router.get(
+  '/lector/documentos/:id/archivo',
+  requireAuthenticatedUser,
+  requireReaderRole,
+  getArchivoDocumentoAprobado
 );
 
 module.exports = router;

@@ -2,9 +2,11 @@ function formatearFecha(valorFecha) {
   if (!valorFecha) return '—';
   const fecha = new Date(valorFecha);
   if (Number.isNaN(fecha.getTime())) return String(valorFecha);
-  const dia = String(fecha.getDate()).padStart(2, '0');
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  return `${dia}/${mes}/${fecha.getFullYear()}`;
+  // [ACTUALIZADO - FECHAS] SQL Server entrega DATETIME2 como UTC: se leen los campos UTC para que la fecha
+  // mostrada sea la guardada (con getDate() en El Salvador se corría un día atrás).
+  const dia = String(fecha.getUTCDate()).padStart(2, '0');
+  const mes = String(fecha.getUTCMonth() + 1).padStart(2, '0');
+  return `${dia}/${mes}/${fecha.getUTCFullYear()}`;
 }
 
 // "Rechazado" no existe en la base de datos: es un borrador devuelto por el administrador con observaciones.

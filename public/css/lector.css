@@ -83,7 +83,7 @@ body {
 }
 
 .filter-bar {
-  background-color: #f5f5f5;
+  background-color: #ffffff;
   padding: 18px 20px;
   display: flex;
   flex-wrap: wrap;
@@ -128,7 +128,7 @@ body {
 }
 
 .table-card {
-  background-color: #f5f5f5;
+  background-color: #ffffff;
   padding: 20px;
 }
 
@@ -163,4 +163,49 @@ body {
 .empty-row {
   padding: 24px 12px;
   color: #555555;
+}
+
+/* Detalle de documento (Usuario lector) */
+.badge { display: inline-block; padding: 3px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; color: #111111; }
+.badge-aprobado { background-color: #00c566; color: #ffffff; }
+.badge-version { background-color: #aaaaaa; color: #ffffff; }
+.detail-card { background-color: #ffffff; padding: 22px 26px; margin-bottom: 24px; min-width: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+.badge-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.info-grid { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(130px, 1.2fr) minmax(0, 4fr); border: 1.5px solid #111111; margin-bottom: 18px; }
+.info-grid > div { padding: 10px 12px; border-right: 1.5px solid #111111; border-bottom: 1.5px solid #111111; font-size: 0.92rem; }
+.info-grid > div:nth-child(3n) { border-right: none; }
+.info-grid > div:nth-last-child(-n+3) { border-bottom: none; }
+.info-grid strong { display: block; margin-bottom: 2px; }
+.info-grid .span-all { grid-column: 1 / -1; border-right: none; }
+.pdf-frame { display: block; width: 100%; height: 560px; border: 1.5px solid #111111; background-color: #ffffff; margin-bottom: 18px; }
+.preview-box { background-color: #d9d9d9; padding: 24px; text-align: center; color: #666666; margin-bottom: 18px; }
+.preview-box div { background-color: #ffffff; border: 1px solid #aaaaaa; max-width: 340px; margin: 0 auto; padding: 36px 12px; }
+.action-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.btn-outline { display: inline-block; padding: 10px 22px; background-color: #ffffff; color: #777777; border: 2px solid #777777; border-radius: 12px; text-decoration: none; font-weight: 700; }
+.btn-outline:hover { background-color: #f0f0f0; }
+.btn-back { display: inline-block; padding: 11px 28px; background-color: #1a00a8; color: #ffffff; border-radius: 12px; text-decoration: none; font-weight: 700; }
+.btn-back:hover { background-color: #26007d; }
+.table-scroll { overflow-x: auto; }
+.doc-table { min-width: 560px; }
+@media (max-width: 768px) {
+  .detail-card { padding: 16px; }
+  .info-grid { grid-template-columns: minmax(0, 1fr); }
+  .info-grid > div { border-right: none; border-bottom: 1.5px solid #111111; }
+  .info-grid > div:nth-last-child(-n+3) { border-bottom: 1.5px solid #111111; }
+  .info-grid > div:last-child { border-bottom: none; }
+  .pdf-frame { height: 70vh; min-height: 380px; }
+  .action-row > a { flex: 1 1 100%; text-align: center; }
+  .search-box, .search-box input, .filter-bar select { width: 100%; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .table-card { padding: 12px; }
+  .page-title { font-size: 1.4rem; }
+}
+
+/* Encabezado y menú lateral en tablet / móvil (igual que los roles Administrador y Responsable) */
+@media (max-width: 900px) {
+  .top-header { height: auto; padding: 14px 20px; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .session-info { gap: 22px; }
+  .layout-wrapper { flex-direction: column; min-height: 0; }
+  .layout-wrapper .sidebar { width: 100%; padding: 18px 28px; }
+  .main-content { padding: 24px 20px 32px; }
 }
