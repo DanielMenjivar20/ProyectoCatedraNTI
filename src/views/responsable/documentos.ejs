@@ -85,7 +85,7 @@
                         data-abrir-modal="modalNuevaVersion"
                         data-titulo="Nueva versión de <%= documento.Codigo %>"
                         data-accion="/responsable/documentos/<%= documento.IdDocumento %>/nueva-version"
-                        data-valores="<%= JSON.stringify({ versionNueva: 'v' + (parseInt(documento.Version, 10) + 1) + '.0', palabrasClave: documento.PalabrasClave || '' }) %>">[Nueva versión]</button>
+                        data-valores="<%= JSON.stringify({ versionNueva: 'v' + (parseInt(documento.Version, 10) + 1) + '.0' }) %>">[Nueva versión]</button>
                     <% } %>
 
                     <% if (documento.esBorrador) { %>
@@ -158,8 +158,6 @@
           <input id="versionNueva" name="versionNueva" disabled>
           <label for="archivoNuevaVersion">Archivo de la nueva versión (PDF o DOCX)</label>
           <input id="archivoNuevaVersion" name="archivo" type="file" accept=".pdf,.docx">
-          <label for="palabrasClaveNuevaVersion">Palabras clave (opcional)</label>
-          <input id="palabrasClaveNuevaVersion" name="palabrasClave" maxlength="250">
           <label for="descripcionNuevaVersion">Descripción del cambio</label>
           <textarea id="descripcionNuevaVersion" name="descripcion" rows="3" required maxlength="400"></textarea>
           <div class="modal-footer">

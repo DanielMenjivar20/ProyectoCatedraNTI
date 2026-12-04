@@ -53,11 +53,13 @@
         <% const urlArchivo = '/auditor/documentos/' + version.IdDocumento + '/archivo?version=' + encodeURIComponent(version.Version); %>
         <% if (version.tieneVistaPrevia) { %>
           <iframe class="pdf-frame" src="<%= urlArchivo %>" title="Vista previa de <%= version.Codigo %>"></iframe>
+        <% } else if (docxHtml) { %>
+          <iframe class="pdf-frame" sandbox srcdoc="<%= docxHtml %>" title="Vista previa de <%= version.Codigo %>"></iframe>
         <% } else { %>
           <div class="preview-box">
             <div>
               <% if (version.tieneArchivo) { %>
-                Este archivo es DOCX y no se puede previsualizar.<br>Usa "Descargar archivo".
+                No se pudo generar la vista previa.<br>Usa "Descargar archivo".
               <% } else { %>
                 Esta versión no tiene un archivo cargado.
               <% } %>

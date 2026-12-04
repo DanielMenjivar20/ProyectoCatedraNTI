@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { sql, poolPromise } = require('../config/db');
 const { CARPETA_ARCHIVOS } = require('../middlewares/uploadMiddleware');
+const { convertirDocxAHtml } = require('./documentosController');
 
 // El auditor solo consulta versiones que ya salieron de borrador (RF3).
 const ESTADOS_AUDITABLES = ['Aprobado', 'En Revision', 'Obsoleto'];
@@ -205,10 +206,17 @@ async function verVersionAuditor(req, res) {
       fechaTexto: formatearFecha(cambio.FechaEvento),
     }));
 
+    // Vista previa de Word: se convierte el DOCX a HTML (el PDF se sigue mostrando directo).
+    const esDocx = Boolean(versionSeleccionada.RutaArchivo) && String(versionSeleccionada.RutaArchivo).toLowerCase().endsWith('.docx');
+    const docxHtml = esDocx
+      ? await convertirDocxAHtml(path.join(CARPETA_ARCHIVOS, path.basename(versionSeleccionada.RutaArchivo)))
+      : null;
+
     return res.render('auditor/detalle-version', {
       tituloPagina: `${versionSeleccionada.Codigo} - ${versionSeleccionada.Titulo} | SGC`,
       usuario: usuarioSesion,
       version: versionSeleccionada,
+      docxHtml,
       versionesDelDocumento,
       cambiosDeEstado,
     });
