@@ -1,9 +1,47 @@
-<%- include('partials/encabezado') %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= tituloPagina %></title>
+  <link rel="stylesheet" href="/css/responsable.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="14" y2="13"/>
+        <line x1="8" y1="17" x2="12" y2="17"/>
+      </svg>
+      <span>Sistema de Gestión Documental SGC</span>
+    </div>
+    <div class="session-info">
+      <span>Rol: Responsable de Proceso</span>
+      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="layout-wrapper">
+    <aside class="sidebar">
+      <nav aria-label="Menú del responsable de proceso">
+        <a href="/responsable/dashboard" class="nav-item">Principal</a>
+        <a href="/responsable/procesos" class="nav-item">Procesos SGC</a>
+        <a href="/responsable/documentos" class="nav-item active">Documentos</a>
+        <a href="/responsable/historial" class="nav-item">Historial</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <% if (mensaje) { %><div class="alert alert-success" role="status"><%= mensaje %></div><% } %>
+      <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+
       <h1 class="page-title">Catálogo de documentos SGC</h1>
 
       <form class="filter-bar" action="/responsable/documentos" method="GET">
         <div class="search-box">
-          <input type="text" name="buscar" value="<%= filtros.buscar %>" placeholder="Buscar por código, título, versión o palabra clave" aria-label="Buscar documento por código, título, versión o palabra clave">
+          <input type="text" name="buscar" value="<%= filtros.buscar %>" placeholder="Buscar documento por código o título" aria-label="Buscar documento por código o título">
         </div>
         <select name="tipo" aria-label="Filtrar por tipo">
           <option value="">Filtrar por tipo</option>
@@ -19,7 +57,7 @@
         </select>
         <button type="submit" class="btn-filter">Filtrar</button>
         <% if (filtros.buscar || filtros.tipo || filtros.estado || filtros.proceso) { %><a href="/responsable/documentos" class="btn-clear">Limpiar</a><% } %>
-        <button type="button" class="btn-primary btn-nuevo" data-abrir-modal="modalDocumento">⊕ Nuevo Documento</button>
+        <button type="button" class="btn-primary btn-nuevo" data-abrir-modal="modalDocumento"><span class="plus-circle" aria-hidden="true">+</span><span>Nuevo Documento</span></button>
       </form>
 
       <% if (procesosDelResponsable.length === 0) { %>
@@ -60,9 +98,13 @@
                       <form class="inline-form" action="/responsable/documentos/<%= documento.IdDocumento %>/enviar-revision" method="POST">
                         <button type="submit" class="link-button link-warning">[Enviar a revisión]</button>
                       </form>
-                      <form class="inline-form" action="/responsable/documentos/<%= documento.IdDocumento %>/eliminar" method="POST" onsubmit="return confirm('¿Eliminar el borrador <%= documento.Codigo %>?');">
-                        <button type="submit" class="link-button link-danger">[Eliminar]</button>
-                      </form>
+                      <button type="button" class="link-button link-danger"
+                        data-eliminar
+                        data-titulo="Eliminar Documento"
+                        data-accion="/responsable/documentos/<%= documento.IdDocumento %>/eliminar"
+                        data-etiqueta="el borrador"
+                        data-nombre="<%= documento.Titulo %>"
+                        data-codigo="<%= documento.Codigo %>">[Eliminar]</button>
                     <% } %>
                   </td>
                 </tr>
@@ -97,8 +139,6 @@
             <div><label for="versionVisible">Versión inicial</label><input id="versionVisible" name="versionVisible" value="v1.0" disabled></div>
             <div><label for="archivo">Archivo del documento (PDF o DOCX)</label><input id="archivo" name="archivo" type="file" accept=".pdf,.docx"></div>
           </div>
-          <label for="palabrasClave">Palabras clave (opcional)</label>
-          <input id="palabrasClave" name="palabrasClave" maxlength="250" placeholder="calidad, iso 9001">
           <label for="descripcion">Descripción del documento</label>
           <textarea id="descripcion" name="descripcion" rows="3" required maxlength="400"></textarea>
           <p class="form-hint">Si no subes un archivo nuevo al editar, se conserva el actual. Para enviar a revisión el archivo es obligatorio.</p>
@@ -129,4 +169,19 @@
           </div>
         </form>
       </dialog>
-<%- include('partials/pie') %>
+
+      <dialog id="modalEliminar" class="modal">
+        <div class="modal-header"><h2 data-eliminar-titulo>Eliminar</h2><button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
+        <form method="POST" action="#" class="modal-body" data-eliminar-form>
+          <p class="confirm-text" data-eliminar-texto>¿Seguro que deseas eliminar este registro?</p>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" data-cerrar-modal>Cancelar</button>
+            <button type="submit" class="btn-danger">Eliminar</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  </div>
+  <script src="/js/responsable.js"></script>
+</body>
+</html>

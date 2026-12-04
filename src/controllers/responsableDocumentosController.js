@@ -335,7 +335,7 @@ async function postEditarDocumento(req, res) {
         .input('estado', sql.NVarChar(25), estadoNuevo)
         .query(`
           UPDATE Documentos
-          SET Titulo = @titulo, TipoDocumento = @tipo, IdProceso = @idProceso, PalabrasClave = @palabrasClave,
+          SET Titulo = @titulo, TipoDocumento = @tipo, IdProceso = @idProceso, PalabrasClave = COALESCE(@palabrasClave, PalabrasClave),
               RutaArchivo = COALESCE(@rutaArchivo, RutaArchivo), Estado = @estado, FechaActualizacion = SYSDATETIME()
           WHERE IdDocumento = @idDocumento
         `);

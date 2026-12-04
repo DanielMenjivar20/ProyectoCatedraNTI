@@ -1,5 +1,11 @@
 // Ventanas modales (<dialog>) para crear y editar procesos, documentos y versiones.
 document.addEventListener('click', (evento) => {
+  const botonEliminar = evento.target.closest('[data-eliminar]');
+  if (botonEliminar) {
+    abrirModalEliminar(botonEliminar);
+    return;
+  }
+
   const botonQueAbre = evento.target.closest('[data-abrir-modal]');
   if (botonQueAbre) {
     abrirModal(botonQueAbre);
@@ -17,6 +23,27 @@ document.addEventListener('click', (evento) => {
     evento.target.close();
   }
 });
+
+// Ventana de confirmación para eliminar (misma que usa el administrador en Usuarios y Roles).
+function abrirModalEliminar(boton) {
+  const ventana = document.getElementById('modalEliminar');
+  ventana.querySelector('[data-eliminar-titulo]').textContent = boton.dataset.titulo || 'Eliminar';
+  ventana.querySelector('[data-eliminar-form]').action = boton.dataset.accion;
+
+  const texto = ventana.querySelector('[data-eliminar-texto]');
+  const nombre = document.createElement('strong');
+  nombre.textContent = boton.dataset.nombre;
+  const codigo = document.createElement('code');
+  codigo.textContent = boton.dataset.codigo;
+  texto.replaceChildren(
+    `¿Seguro que deseas eliminar ${boton.dataset.etiqueta || 'este registro'} `,
+    nombre,
+    ' (',
+    codigo,
+    ')?'
+  );
+  ventana.showModal();
+}
 
 function abrirModal(boton) {
   const ventana = document.getElementById(boton.dataset.abrirModal);

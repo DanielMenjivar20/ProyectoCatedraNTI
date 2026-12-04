@@ -1,25 +1,48 @@
 @import url('/css/lector.css');
 
+/* Mismo morado del encabezado que el panel del administrador */
+.top-header { background-color: #26007d; }
+
 .main-content { min-width: 0; }
-.page-subtitle { margin: -6px 0 18px; color: #333333; }
+.page-subtitle { margin: -10px 0 22px; font-size: 1.2rem; color: #1a1a1a; }
 .section-title { font-size: 1.1rem; margin: 0 0 12px; }
 
-.panel { background-color: #ffffff; padding: 18px; margin-bottom: 20px; }
-.two-columns { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: start; }
+.panel { background-color: #ffffff; padding: 20px 24px; margin-bottom: 24px; min-width: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+.two-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+.two-columns > * { min-width: 0; }
+.two-columns .panel { margin-bottom: 0; }
+.two-columns { margin-bottom: 24px; }
 .table-scroll { overflow-x: auto; }
 .doc-table td.text-left { text-align: left; }
 .actions-cell { white-space: nowrap; }
 
 /* Botones */
 .btn-primary, .btn-secondary, .btn-gray {
-  display: inline-block; padding: 10px 18px; border: 1.5px solid transparent; border-radius: 6px;
+  display: inline-block; padding: 10px 18px; border: 1.5px solid transparent; border-radius: 0;
   font: inherit; font-weight: 700; cursor: pointer; text-decoration: none;
 }
-.btn-primary { background-color: #2147f5; color: #ffffff; }
+.btn-primary { background-color: #1354f5; color: #ffffff; }
 .btn-secondary { background-color: #e5e7eb; color: #222222; }
 .btn-gray { background-color: #8a8f98; color: #ffffff; }
-.btn-primary:hover { background-color: #1a39c9; }
+.btn-primary:hover { background-color: #0e44cc; }
+.btn-danger { display: inline-block; padding: 10px 18px; border: 1.5px solid transparent; border-radius: 0; font: inherit; font-weight: 700; cursor: pointer; background-color: #dc2626; color: #ffffff; }
+.btn-danger:hover { background-color: #b91c1c; }
+.confirm-text { margin: 18px 0 0; color: #374151; line-height: 1.5; }
+
+/* Botón "+ Nuevo ..." con círculo, igual al del administrador */
+.btn-nuevo, .btn-icono { display: inline-flex; align-items: center; gap: 12px; padding: 7px 22px; font-size: 1.05rem; white-space: nowrap; }
 .btn-nuevo { margin-left: auto; }
+.plus-circle {
+  width: 28px; height: 28px; border: 2px solid #ffffff; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; line-height: 1;
+}
+
+/* Menú lateral: mismo orden y estilo que el del administrador */
+.sidebar { width: 225px; padding: 26px 28px; border-right: 1px solid #d1d5db; }
+.sidebar nav { display: flex; flex-direction: column; gap: 20px; }
+.sidebar .nav-item { font-weight: 400; line-height: normal; }
+.sidebar .nav-item.active { font-weight: 700; }
+.sidebar .nav-item:hover { color: #230871; }
 .action-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
 .link-button { background: none; border: none; padding: 0 2px; font: inherit; color: #2a46ff; cursor: pointer; }
@@ -52,9 +75,10 @@
 .bar-fill { height: 100%; border-radius: 5px; }
 
 /* Detalle del documento */
-.info-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid #111111; margin-bottom: 18px; }
+.info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid #111111; margin-bottom: 18px; }
 .info-grid > div { padding: 10px 12px; border-right: 1.5px solid #111111; border-bottom: 1.5px solid #111111; font-size: 0.92rem; }
 .info-grid > div:nth-child(3n) { border-right: none; }
+.info-grid .span-2 { grid-column: span 2; border-right: none; }
 .info-grid .span-all { grid-column: 1 / -1; border-right: none; border-bottom: none; }
 .info-grid strong { display: block; margin-bottom: 2px; }
 .preview-box { background-color: #d9d9d9; padding: 18px; text-align: center; color: #666666; margin-bottom: 18px; }
@@ -65,7 +89,7 @@
 .modal { margin: auto; border: none; border-radius: 8px; padding: 0; max-height: 92vh; width: min(480px, 94vw); overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
 .modal-wide { width: min(720px, 94vw); }
 .modal::backdrop { background-color: rgba(0, 0, 0, 0.45); }
-.modal-header { background-color: #220a6e; color: #ffffff; display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; }
+.modal-header { background-color: #26007d; color: #ffffff; display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; }
 .modal-header h2 { margin: 0; font-size: 1.2rem; }
 .modal-close { background: none; border: none; color: #ffffff; font-size: 1.2rem; cursor: pointer; }
 .modal-body { padding: 4px 24px 22px; max-height: 78vh; overflow-y: auto; }
@@ -78,11 +102,53 @@
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .form-hint { font-size: 0.85rem; color: #555555; margin: 10px 0 0; }
 
-@media (max-width: 860px) {
-  .two-columns, .form-grid { grid-template-columns: 1fr; }
-  .info-grid { grid-template-columns: 1fr; }
-  .info-grid > div { border-right: none; }
-  .layout-wrapper { flex-direction: column; }
-  .sidebar { width: 100%; padding: 12px 18px; }
-  .main-content { padding: 18px 14px; }
+@media (max-width: 1024px) {
+  .two-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .two-columns, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 16px; }
+  .page-subtitle { font-size: 1.05rem; margin-bottom: 16px; }
+  .info-grid { grid-template-columns: minmax(0, 1fr); }
+  .info-grid > div,
+  .info-grid > div:nth-child(3n) { border-right: none; }
+  .info-grid > div:last-child { border-bottom: none; }
+  .btn-nuevo { margin-left: 0; width: 100%; justify-content: center; }
+  .info-grid .span-2 { grid-column: 1 / -1; }
+  .preview-box iframe { height: 70vh; min-height: 380px; }
+  .action-row > a { flex: 1 1 100%; text-align: center; }
+  .modal-footer > button { flex: 1 1 100%; }
+  .actions-cell { white-space: normal; }
+}
+
+/* Vista móvil / tablet del encabezado y el menú lateral (Auditor Interno y Responsable de Proceso).
+   Mismo comportamiento que el panel del administrador: el encabezado se apila y el menú pasa a una fila horizontal. */
+@media (max-width: 900px) {
+  .top-header {
+    height: auto;
+    padding: 14px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .brand { font-size: 1.35rem; }
+  .session-info { gap: 22px; font-size: 1.05rem; }
+
+  .layout-wrapper { flex-direction: column; min-height: 0; }
+
+  .layout-wrapper .sidebar {
+    width: 100%;
+    padding: 18px 28px;
+    border-right: none;
+  }
+
+  .layout-wrapper .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+  }
+
+  .main-content { padding: 24px 20px 32px; }
 }

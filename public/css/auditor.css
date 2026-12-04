@@ -1,5 +1,8 @@
 @import url('/css/lector.css');
 
+/* Mismo morado del encabezado que el panel del administrador */
+.top-header { background-color: #26007d; }
+
 .filter-bar select {
   min-width: 190px;
 }
@@ -20,6 +23,8 @@
   overflow-x: auto;
 }
 
+.doc-table-wrapper .doc-table { min-width: 560px; }
+
 .badge {
   display: inline-block;
   padding: 3px 14px;
@@ -37,8 +42,10 @@
 /* Detalle de la versión */
 .detail-card {
   background-color: #ffffff;
-  padding: 20px;
-  margin-bottom: 20px;
+  padding: 22px 26px;
+  margin-bottom: 24px;
+  min-width: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .badge-row {
@@ -54,7 +61,7 @@
 
 .info-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1.5px solid #111111;
   margin-bottom: 18px;
 }
@@ -67,7 +74,8 @@
 }
 
 .info-grid > div:nth-child(3n) { border-right: none; }
-.info-grid > div:nth-last-child(-n + 3) { border-bottom: none; }
+.info-grid > div:last-child { border-bottom: none; }
+.info-grid .span-2 { grid-column: span 2; border-right: none; }
 .info-grid strong { display: block; margin-bottom: 2px; }
 .info-grid .span-all { grid-column: 1 / -1; border-right: none; }
 
@@ -103,18 +111,21 @@
 .btn-back {
   display: inline-block;
   padding: 11px 24px;
-  background-color: #320096;
+  background-color: #26007d;
   color: #ffffff;
   text-decoration: none;
   font-weight: 700;
 }
 
-@media (max-width: 760px) {
-  .layout-wrapper { flex-direction: column; }
-  .sidebar { width: 100%; padding: 12px 18px; }
-  .main-content { padding: 18px 14px; }
-  .info-grid { grid-template-columns: 1fr; }
-  .info-grid > div { border-right: none; }
+@media (max-width: 768px) {
+  .detail-card { padding: 16px; }
+  .info-grid { grid-template-columns: minmax(0, 1fr); }
+  .info-grid > div,
+  .info-grid > div { border-right: none; border-bottom: 1.5px solid #111111; }
+  .info-grid .span-2 { grid-column: 1 / -1; }
+  .info-grid > div:last-child { border-bottom: none; }
+  .pdf-frame { height: 70vh; min-height: 380px; }
+  .action-row > a { flex: 1 1 100%; text-align: center; }
 }
 
 .pdf-frame {
@@ -136,8 +147,39 @@
   display: inline-block;
   padding: 10px 22px;
   background-color: #ffffff;
-  color: #320096;
-  border: 1.5px solid #320096;
+  color: #26007d;
+  border: 1.5px solid #26007d;
   text-decoration: none;
   font-weight: 700;
+}
+
+/* Vista móvil / tablet del encabezado y el menú lateral (Auditor Interno y Responsable de Proceso).
+   Mismo comportamiento que el panel del administrador: el encabezado se apila y el menú pasa a una fila horizontal. */
+@media (max-width: 900px) {
+  .top-header {
+    height: auto;
+    padding: 14px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .brand { font-size: 1.35rem; }
+  .session-info { gap: 22px; font-size: 1.05rem; }
+
+  .layout-wrapper { flex-direction: column; min-height: 0; }
+
+  .layout-wrapper .sidebar {
+    width: 100%;
+    padding: 18px 28px;
+    border-right: none;
+  }
+
+  .layout-wrapper .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+  }
+
+  .main-content { padding: 24px 20px 32px; }
 }
