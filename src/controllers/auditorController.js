@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const { sql, poolPromise } = require('../config/db');
 const { CARPETA_ARCHIVOS } = require('../middlewares/uploadMiddleware');
@@ -20,7 +21,8 @@ const CONSULTA_VERSIONES_AUDITABLES = `
     v.EstadoVersion AS Estado,
     v.FechaCambio AS Fecha,
     u.UsuarioLogin AS Responsable,
-    v.DescripcionCambio
+    v.DescripcionCambio,
+    v.RutaArchivo
   FROM VersionesDocumento v
   INNER JOIN Documentos d ON d.IdDocumento = v.IdDocumento
   INNER JOIN Procesos p ON p.IdProceso = d.IdProceso
@@ -40,7 +42,8 @@ const CONSULTA_VERSIONES_AUDITABLES = `
     d.Estado,
     COALESCE(d.FechaAprobacion, d.FechaActualizacion),
     u.UsuarioLogin,
-    N'Versión actual del documento'
+    N'Versión actual del documento',
+    d.RutaArchivo
   FROM Documentos d
   INNER JOIN Procesos p ON p.IdProceso = d.IdProceso
   INNER JOIN Usuarios u ON u.IdUsuario = d.IdCreador
@@ -234,17 +237,31 @@ async function getArchivoVersionAuditor(req, res) {
     const version =
       result.recordset.find((item) => String(item.Version).trim() === numeroVersionSolicitada) || result.recordset[0];
 
-    if (!version || !version.RutaArchivo) return res.redirect(rutaDeRegreso);
+    if (!version || !version.RutaArchivo) return res.status(404).send('Esta versión no tiene un archivo cargado.');
 
     const rutaDelArchivo = path.join(CARPETA_ARCHIVOS, path.basename(version.RutaArchivo));
+    const extension = path.extname(version.RutaArchivo).toLowerCase();
+
+    // Si el archivo no existe en el disco se responde 404 (no se redirige, para no cargar la página dentro del iframe).
+    if (!fs.existsSync(rutaDelArchivo)) {
+      return res.status(404).send('El archivo no se encuentra en el servidor (carpeta uploads/documentos).');
+    }
+
     const manejarErrorDeArchivo = (error) => {
-      if (error && !res.headersSent) res.redirect(rutaDeRegreso);
+      if (error && !res.headersSent) res.status(500).send('No se pudo abrir el archivo.');
     };
 
     if (req.query.descargar === '1') {
-      const nombreDescarga = `${version.Codigo}_v${String(version.Version).trim()}${path.extname(version.RutaArchivo)}`;
+      const nombreDescarga = `${version.Codigo}_v${String(version.Version).trim()}${extension}`;
       return res.download(rutaDelArchivo, nombreDescarga, manejarErrorDeArchivo);
     }
+
+    // Vista previa: PDF en línea dentro del iframe.
+    if (extension !== '.pdf') {
+      return res.status(415).send('Solo se pueden previsualizar archivos PDF. Usa "Descargar archivo".');
+    }
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline');
     return res.sendFile(rutaDelArchivo, manejarErrorDeArchivo);
   } catch (error) {
     console.error('Error al servir el archivo para el auditor:', error);
