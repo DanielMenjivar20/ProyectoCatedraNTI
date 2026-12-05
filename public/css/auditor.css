@@ -1,18 +1,7 @@
 @import url('/css/lector.css');
 
-/* Mismo morado del encabezado que el panel del administrador */
-.top-header { background-color: #26007d; }
-
 .filter-bar select {
   min-width: 190px;
-}
-
-.alert-error {
-  background-color: #fde8e8;
-  border: 1.5px solid #c81e1e;
-  color: #7a1212;
-  padding: 12px 16px;
-  margin-bottom: 18px;
 }
 
 .doc-table td.text-left {
@@ -25,161 +14,40 @@
 
 .doc-table-wrapper .doc-table { min-width: 560px; }
 
-.badge {
-  display: inline-block;
-  padding: 3px 14px;
-  border-radius: 12px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #111111;
-}
-
-.badge-aprobado { background-color: #00c566; color: #ffffff; }
-.badge-revision { background-color: #ffe94d; }
-.badge-obsoleto { background-color: #ffb347; }
-.badge-borrador { background-color: #aaaaaa; color: #ffffff; }
+.badge-revision { background-color: var(--color-alerta-suave); color: #92400e; }
+.badge-obsoleto { background-color: #ffedd5; color: #9a3412; }
+.badge-borrador { background-color: var(--color-neutro-suave); color: var(--color-texto-suave); }
 
 /* Detalle de la versión */
-.detail-card {
-  background-color: #ffffff;
-  padding: 22px 26px;
-  margin-bottom: 24px;
-  min-width: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-}
-
-.badge-row {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.badge-version {
-  background-color: #aaaaaa;
-  color: #ffffff;
-}
-
 .info-grid {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1.5px solid #111111;
-  margin-bottom: 18px;
 }
 
-.info-grid > div {
-  padding: 10px 12px;
-  border-right: 1.5px solid #111111;
-  border-bottom: 1.5px solid #111111;
-  font-size: 0.92rem;
-}
-
-.info-grid > div:nth-child(3n) { border-right: none; }
+.info-grid > div:nth-last-child(-n+3) { border-bottom: 1px solid var(--color-borde); }
 .info-grid > div:last-child { border-bottom: none; }
 .info-grid .span-2 { grid-column: span 2; border-right: none; }
-.info-grid strong { display: block; margin-bottom: 2px; }
-.info-grid .span-all { grid-column: 1 / -1; border-right: none; }
-
-.preview-box {
-  background-color: #d9d9d9;
-  padding: 24px;
-  text-align: center;
-  color: #666666;
-  margin-bottom: 18px;
-}
-
-.preview-box div {
-  background-color: #ffffff;
-  border: 1px solid #aaaaaa;
-  max-width: 340px;
-  margin: 0 auto;
-  padding: 36px 12px;
-}
 
 .section-title {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
+  font-weight: 600;
   margin-bottom: 12px;
 }
 
 .read-only-note {
-  background-color: #fff6d6;
-  border-left: 4px solid #ffb800;
+  background-color: var(--color-alerta-suave);
+  border-left: 4px solid #f59e0b;
+  border-radius: var(--radio-sm);
   padding: 10px 14px;
   margin-bottom: 18px;
-  font-size: 0.92rem;
-}
-
-.btn-back {
-  display: inline-block;
-  padding: 11px 24px;
-  background-color: #26007d;
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 700;
-}
-
-@media (max-width: 768px) {
-  .detail-card { padding: 16px; }
-  .info-grid { grid-template-columns: minmax(0, 1fr); }
-  .info-grid > div,
-  .info-grid > div { border-right: none; border-bottom: 1.5px solid #111111; }
-  .info-grid .span-2 { grid-column: 1 / -1; }
-  .info-grid > div:last-child { border-bottom: none; }
-  .pdf-frame { height: 70vh; min-height: 380px; }
-  .action-row > a { flex: 1 1 100%; text-align: center; }
-}
-
-.pdf-frame {
-  display: block;
-  width: 100%;
-  height: 560px;
-  border: 1.5px solid #111111;
-  background-color: #ffffff;
-  margin-bottom: 18px;
+  font-size: 0.9rem;
+  color: #78350f;
 }
 
 .action-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
-.btn-outline {
-  display: inline-block;
-  padding: 10px 22px;
-  background-color: #ffffff;
-  color: #26007d;
-  border: 1.5px solid #26007d;
-  text-decoration: none;
-  font-weight: 700;
-}
-
-/* Vista móvil / tablet del encabezado y el menú lateral (Auditor Interno y Responsable de Proceso).
-   Mismo comportamiento que el panel del administrador: el encabezado se apila y el menú pasa a una fila horizontal. */
-@media (max-width: 900px) {
-  .top-header {
-    height: auto;
-    padding: 14px 20px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .brand { font-size: 1.35rem; }
-  .session-info { gap: 22px; font-size: 1.05rem; }
-
-  .layout-wrapper { flex-direction: column; min-height: 0; }
-
-  .layout-wrapper .sidebar {
-    width: 100%;
-    padding: 18px 28px;
-    border-right: none;
-  }
-
-  .layout-wrapper .sidebar nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 12px 36px;
-  }
-
-  .main-content { padding: 24px 20px 32px; }
+@media (max-width: 768px) {
+  .info-grid { grid-template-columns: minmax(0, 1fr); }
+  .info-grid .span-2 { grid-column: 1 / -1; }
 }

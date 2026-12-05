@@ -89,12 +89,28 @@ async function renderCatalogoAdmin(req, res, errorMsg = null) {
   const estadosUnicos = [...new Set(documentos.map((d) => d.estado).filter(Boolean))].sort();
   const procesosUnicos = [...new Set(documentos.map((d) => d.proceso).filter(Boolean))].sort();
 
+  // Filtros del formulario (botón Filtrar): búsqueda por código, título o proceso, tipo, estado y proceso.
+  const filtros = {
+    buscar: String(req.query?.buscar || '').trim(),
+    tipo: String(req.query?.tipo || '').trim(),
+    estado: String(req.query?.estado || '').trim(),
+    proceso: String(req.query?.proceso || '').trim()
+  };
+  const textoBuscado = filtros.buscar.toLowerCase();
+  documentos = documentos.filter((d) =>
+    (!textoBuscado || `${d.codigo} ${d.titulo} ${d.proceso}`.toLowerCase().includes(textoBuscado)) &&
+    (!filtros.tipo || d.tipo === filtros.tipo) &&
+    (!filtros.estado || d.estado === filtros.estado) &&
+    (!filtros.proceso || d.proceso === filtros.proceso)
+  );
+
   return res.render('admin/documentos', {
     tituloPagina: 'Catálogo de documento SGC',
     seccionActiva: 'documentos',
     usuario: usuarioSesion,
     usuarioActual: usuarioSesion,
     documentos,
+    filtros,
     tiposFiltro: tiposUnicos,
     estadosFiltro: estadosUnicos,
     procesosFiltro: procesosUnicos,

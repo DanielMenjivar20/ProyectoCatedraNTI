@@ -39,8 +39,8 @@ async function obtenerListaUsuarios(pool) {
     } else if (idRolUsuario !== undefined) {
       const rolesPorId = {
         '1': 'Administrador',
-        '2': 'Responsable de proceso',
-        '3': 'Auditor Interno',
+        '2': 'Auditor Interno',
+        '3': 'Responsable de Proceso',
         '4': 'Usuario Lector'
       };
       rolFinal = rolesPorId[String(idRolUsuario)] || 'Usuario Lector';
@@ -68,12 +68,22 @@ async function renderGestionUsuarios(req, res, errorMsg = null) {
     console.error('Error al cargar usuarios en gestión de usuarios y roles:', error);
   }
 
+  // Filtro del formulario (botón Filtrar): nombre, usuario, correo o rol
+  const filtros = { buscar: String(req.query?.buscar || '').trim() };
+  const textoBuscado = filtros.buscar.toLowerCase();
+  if (textoBuscado) {
+    usuarios = usuarios.filter((u) =>
+      `${u.nombreCompleto} ${u.usuario} ${u.correo} ${u.rol}`.toLowerCase().includes(textoBuscado)
+    );
+  }
+
   return res.render('admin/usuarios-roles', {
     tituloPagina: 'Gestión de Usuarios y Roles - SGC',
     seccionActiva: 'usuarios',
     usuario: usuarioSesion,
     usuarioActual: usuarioSesion,
     usuarios,
+    filtros,
     error: typeof errorMsg === 'string' ? errorMsg : null
   });
 }

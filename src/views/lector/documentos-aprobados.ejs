@@ -7,51 +7,63 @@
   <link rel="stylesheet" href="/css/lector.css">
 </head>
 <body>
-  <header class="top-header">
-    <div class="brand">
-      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-        <polyline points="14 2 14 8 20 8"/>
-        <line x1="8" y1="13" x2="14" y2="13"/>
-        <line x1="8" y1="17" x2="12" y2="17"/>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <circle cx="9.5" cy="12.5" r="1.5"></circle>
+        <path d="M9.5 10.5v.5m0 3v.5m-1.7-2.5h.5m3.4 0h.5"></path>
+        <line x1="8" y1="17" x2="12" y2="17"></line>
+        <line x1="15" y1="13" x2="18.5" y2="9.5"></line>
       </svg>
-      <span>Sistema de Gestión Documental SGC</span>
+      <h1 class="topbar-title">Sistema de Gestión Documental SGC</h1>
     </div>
-    <div class="session-info">
-      <span>Rol: Usuario lector</span>
-      <a href="/logout" class="logout-link">Cerrar sesión</a>
+
+    <div class="topbar-actions">
+      <span class="topbar-role">Rol: Usuario lector</span>
+      <a href="/logout" class="topbar-logout">Cerrar sesión</a>
     </div>
   </header>
 
   <div class="layout-wrapper">
     <aside class="sidebar">
       <nav aria-label="Menú del lector">
-        <a href="/lector/documentos" class="nav-item active">Documentos vigentes</a>
+        <ul class="sidebar-nav">
+          <li>
+            <a href="/lector/documentos" class="sidebar-link active">Documentos vigentes</a>
+          </li>
+        </ul>
       </nav>
     </aside>
 
     <main class="main-content">
       <h1 class="page-title">Documentos vigentes y aprobados</h1>
 
-      <div class="filter-bar">
+      <form class="filter-bar" action="/lector/documentos" method="GET">
         <div class="search-box">
-          <input type="text" id="buscarDocumento" placeholder="Buscar documento por código o título" aria-label="Buscar documento por código o título">
+          <input type="text" name="buscar" value="<%= filtros.buscar %>" placeholder="Buscar documento por código o título" aria-label="Buscar documento por código, título, versión o palabra clave">
         </div>
 
-        <select id="filtroTipo" aria-label="Filtrar por tipo">
+        <select name="tipo" aria-label="Filtrar por tipo">
           <option value="">Filtrar por tipo</option>
           <% tiposDisponibles.forEach(function(tipo) { %>
-            <option value="<%= tipo.toLowerCase() %>"><%= tipo %></option>
+            <option value="<%= tipo %>" <%= filtros.tipo === tipo ? 'selected' : '' %>><%= tipo %></option>
           <% }); %>
         </select>
 
-        <select id="filtroProceso" aria-label="Filtrar por proceso">
+        <select name="proceso" aria-label="Filtrar por proceso">
           <option value="">Filtrar por proceso</option>
           <% procesosDisponibles.forEach(function(proceso) { %>
-            <option value="<%= proceso.toLowerCase() %>"><%= proceso %></option>
+            <option value="<%= proceso %>" <%= filtros.proceso === proceso ? 'selected' : '' %>><%= proceso %></option>
           <% }); %>
         </select>
-      </div>
+
+        <button type="submit" class="btn-filter">Filtrar</button>
+        <% if (filtros.buscar || filtros.tipo || filtros.proceso) { %>
+          <a href="/lector/documentos" class="btn-clear">Limpiar</a>
+        <% } %>
+      </form>
 
       <div class="table-card">
         <div class="table-scroll">
@@ -69,11 +81,7 @@
           <tbody>
             <% if (documentos && documentos.length > 0) { %>
               <% documentos.forEach(function(doc) { %>
-                <tr
-                  data-search="<%= (doc.Codigo + ' ' + doc.Titulo).toLowerCase() %>"
-                  data-tipo="<%= String(doc.Tipo || '').toLowerCase() %>"
-                  data-proceso="<%= String(doc.Proceso || '').toLowerCase() %>"
-                >
+                <tr>
                   <td><%= doc.Codigo %></td>
                   <td><%= doc.Titulo %></td>
                   <td><%= doc.Tipo %></td>
@@ -95,27 +103,5 @@
       </div>
     </main>
   </div>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      var buscar = document.getElementById('buscarDocumento');
-      var tipo = document.getElementById('filtroTipo');
-      var proceso = document.getElementById('filtroProceso');
-      var filas = document.querySelectorAll('#tablaDocumentos tbody tr[data-search]');
-
-      function filtrar() {
-        var q = buscar.value.trim().toLowerCase();
-        filas.forEach(function (fila) {
-          var ok = (!q || fila.dataset.search.indexOf(q) !== -1) &&
-                   (!tipo.value || fila.dataset.tipo === tipo.value) &&
-                   (!proceso.value || fila.dataset.proceso === proceso.value);
-          fila.style.display = ok ? '' : 'none';
-        });
-      }
-
-      buscar.addEventListener('input', filtrar);
-      tipo.addEventListener('change', filtrar);
-      proceso.addEventListener('change', filtrar);
-    });
-  </script>
 </body>
 </html>

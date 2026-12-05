@@ -3,6 +3,7 @@ const path = require('path');
 const { sql, poolPromise } = require('../config/db');
 const { CARPETA_ARCHIVOS } = require('../middlewares/uploadMiddleware');
 const { convertirDocxAHtml } = require('./documentosController');
+const { formatearFecha } = require('../utils/formatoDocumentos');
 
 // El auditor solo consulta versiones que ya salieron de borrador (RF3).
 const ESTADOS_AUDITABLES = ['Aprobado', 'En Revision', 'Obsoleto'];
@@ -54,15 +55,6 @@ const CONSULTA_VERSIONES_AUDITABLES = `
       WHERE v2.IdDocumento = d.IdDocumento AND v2.NumeroVersion = d.VersionActual
     )
 `;
-
-function formatearFecha(valorFecha) {
-  if (!valorFecha) return '—';
-  const fecha = new Date(valorFecha);
-  if (Number.isNaN(fecha.getTime())) return String(valorFecha);
-  const dia = String(fecha.getDate()).padStart(2, '0');
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  return `${dia}/${mes}/${fecha.getFullYear()}`;
-}
 
 function obtenerEtiquetaEstado(estado) {
   return String(estado || '').trim() === 'En Revision' ? 'En revisión' : String(estado || '').trim();

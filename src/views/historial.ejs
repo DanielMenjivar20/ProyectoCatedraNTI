@@ -6,154 +6,75 @@
   <title>Historial de versiones de documentos | SGC</title>
   <link rel="stylesheet" href="/css/usuarios-roles.css" />
   <style>
-    .filters-card {
-      background: #ffffff;
-      padding: 16px 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 18px;
-    }
 
-    .filters-card .search-box {
-      flex: 1 1 260px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      padding: 8px 12px;
-      background: #fff;
-    }
+    .doc-table td { text-align: center; }
+    .doc-table th { text-align: center; }
 
-    .filters-card .search-box input {
-      border: none;
-      outline: none;
-      width: 100%;
-      font-size: 14px;
-    }
-
-    .filter-select {
-      padding: 9px 12px;
-      border: 1px solid #9ca3af;
-      border-radius: 6px;
-      background: #fff;
-      color: #111827;
-      font-size: 14px;
-      min-width: 170px;
-      cursor: pointer;
-    }
-
-    .hist-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #fff;
-    }
-
-    .hist-table th,
-    .hist-table td {
-      border: 2px solid #000000;
-      padding: 12px 10px;
-      text-align: center;
-      vertical-align: middle;
-      font-size: 14px;
-    }
-
-    .hist-table thead th {
-      background: #ffffff;
-      font-weight: 700;
-      color: #111827;
-    }
-
-    .hist-table td.col-desc {
-      text-align: left;
-      min-width: 220px;
-    }
-
-    .hist-table td.col-codigo {
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .hist-table td.col-fecha {
-      white-space: nowrap;
-    }
-
-    .hist-pill {
+    .doc-pill {
       display: inline-block;
-      padding: 5px 14px;
-      border-radius: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 0.78rem;
       min-width: 92px;
+      text-align: center;
     }
 
-    .estado-aprobado {
-      background: #00c566;
-      color: #ffffff;
-    }
+    .estado-aprobado { background: var(--color-exito-suave); color: #065f46; }
+    .estado-revision { background: var(--color-alerta-suave); color: #92400e; }
+    .estado-obsoleto { background: var(--color-neutro-suave); color: var(--color-texto-suave); }
 
-    .estado-obsoleto {
-      background: #ffb347;
-      color: #111827;
-    }
-
-    .estado-revision {
-      background: #fde047;
-      color: #111827;
-    }
-
-    .estado-rechazado {
-      background: #ef4444;
-      color: #ffffff;
-    }
-
-    .hist-actions {
+    .doc-actions {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
     }
 
-    .hist-link {
+    .doc-link {
       background: none;
       border: none;
       padding: 0;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
       text-decoration: none;
     }
 
-    .hist-link:hover {
+    .doc-link:hover {
       text-decoration: underline;
     }
 
-    .link-ver {
-      color: #2563eb;
-    }
-
-    .link-corregir {
-      color: #2563eb;
-    }
+    .link-ver { color: var(--color-acento); }
+    .link-obsoleto { color: var(--color-peligro); }
+    .link-revisar { color: var(--color-alerta); }
 
     .detalle-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px 16px;
       margin-bottom: 16px;
-      font-size: 14px;
+      font-size: 0.92rem;
     }
 
     .detalle-item strong {
       display: block;
-      color: #4b5563;
-      font-size: 12px;
+      color: var(--color-texto-suave);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
       margin-bottom: 2px;
     }
+
+    .doc-table td.col-desc { text-align: left; min-width: 220px; }
+    .doc-table td.col-codigo { white-space: nowrap; }
+
+    .alert-info-empty {
+      padding: 18px;
+      color: var(--color-texto-suave);
+      text-align: center;
+    }
+
   </style>
 </head>
 <body>
@@ -163,34 +84,30 @@
 
   <header class="topbar">
     <div class="topbar-brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#ffffff" stroke-width="2.2">
-          <path d="M10 6h18l8 8v28H10V6z" />
-          <path d="M28 6v8h8" />
-          <circle cx="18" cy="17" r="3.2" />
-          <rect x="14.5" y="24" width="4.5" height="4.5" />
-          <line x1="21.5" y1="26.2" x2="31" y2="26.2" />
-          <rect x="14.5" y="31.5" width="4.5" height="4.5" />
-          <line x1="21.5" y1="33.7" x2="31" y2="33.7" />
-          <path d="M35 20l5-5 3 3-5 5-4 1 1-4z" fill="#230871" />
-        </svg>
-      </div>
-      <h1>Sistema de Gestión Documental SGC</h1>
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <circle cx="9.5" cy="12.5" r="1.5"></circle>
+        <path d="M9.5 10.5v.5m0 3v.5m-1.7-2.5h.5m3.4 0h.5"></path>
+        <line x1="8" y1="17" x2="12" y2="17"></line>
+        <line x1="15" y1="13" x2="18.5" y2="9.5"></line>
+      </svg>
+      <h1 class="topbar-title">Sistema de Gestión Documental SGC</h1>
     </div>
 
-    <div class="topbar-user">
-      <span>Rol: <strong><%= rol %></strong></span>
-      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    <div class="topbar-actions">
+      <span class="topbar-role">Rol: <%= rol %></span>
+      <a href="/logout" class="topbar-logout">Cerrar sesión</a>
     </div>
   </header>
 
-  <div class="layout">
+  <div class="layout-wrapper">
     <aside class="sidebar">
       <nav aria-label="Menú principal">
-        <ul>
+        <ul class="sidebar-nav">
           <% menu.forEach((item) => { %>
             <li>
-              <a href="<%= item.href %>" class="<%= item.clave === 'historial' ? 'active' : '' %>">
+              <a href="<%= item.href %>" class="sidebar-link <%= item.clave === 'historial' ? 'active' : '' %>">
                 <%= item.texto %>
               </a>
             </li>
@@ -206,38 +123,34 @@
         <div class="alert-error"><%= error %></div>
       <% } %>
 
-      <section class="filters-card">
+      <form class="filter-bar" action="/admin/historial" method="GET">
         <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9ca3af" stroke-width="2">
-            <circle cx="11" cy="11" r="7" />
-            <line x1="16.65" y1="16.65" x2="21" y2="21" />
-          </svg>
-          <input
-            type="text"
-            id="buscarHistorial"
-            placeholder="Buscar proceso por código"
-            autocomplete="off"
-          />
+          <input type="text" name="buscar" value="<%= filtros.buscar %>" placeholder="Buscar documento por código o título" aria-label="Buscar documento por código, título, responsable o descripción" autocomplete="off" />
         </div>
 
-        <select id="filtroEstado" class="filter-select" aria-label="Filtrar por Estado">
+        <select name="estado" aria-label="Filtrar por Estado">
           <option value="">Filtrar por Estado</option>
           <% (Array.isArray(estadosFiltro) ? estadosFiltro : []).forEach((est) => { %>
-            <option value="<%= est.toLowerCase() %>"><%= est %></option>
+            <option value="<%= est %>" <%= filtros.estado === est ? 'selected' : '' %>><%= est %></option>
           <% }) %>
         </select>
 
-        <select id="filtroProceso" class="filter-select" aria-label="Filtrar por proceso">
+        <select name="proceso" aria-label="Filtrar por proceso">
           <option value="">Filtrar por proceso</option>
           <% (Array.isArray(procesosFiltro) ? procesosFiltro : []).forEach((proc) => { %>
-            <option value="<%= proc.toLowerCase() %>"><%= proc %></option>
+            <option value="<%= proc %>" <%= filtros.proceso === proc ? 'selected' : '' %>><%= proc %></option>
           <% }) %>
         </select>
-      </section>
+
+        <button type="submit" class="btn-filter">Filtrar</button>
+        <% if (filtros.buscar || filtros.estado || filtros.proceso) { %>
+          <a href="/admin/historial" class="btn-clear">Limpiar</a>
+        <% } %>
+      </form>
 
       <section class="table-card">
         <div class="table-responsive">
-          <table class="hist-table" id="tablaHistorial">
+          <table class="doc-table" id="tablaHistorial">
             <thead>
               <tr>
                 <th>Código</th>
@@ -252,7 +165,7 @@
             <tbody>
               <% if (lista.length === 0) { %>
                 <tr>
-                  <td colspan="7" style="padding: 18px; color: #4b5563;">
+                  <td colspan="7" class="alert-info-empty">
                     Todavía no hay versiones aprobadas u obsoletas en el historial.
                   </td>
                 </tr>
@@ -263,20 +176,16 @@
                     let pillClass = 'estado-aprobado';
                     if (estLower.includes('obsol')) pillClass = 'estado-obsoleto';
                   %>
-                  <tr
-                    data-search="<%= `${item.codigo} ${item.titulo} ${item.proceso} ${item.responsable} ${item.descripcionCambio}`.toLowerCase() %>"
-                    data-estado="<%= estLower %>"
-                    data-proceso="<%= String(item.proceso || '').toLowerCase() %>"
-                  >
+                  <tr>
                     <td class="col-codigo"><%= item.codigo %></td>
                     <td><%= item.version %></td>
-                    <td><span class="hist-pill <%= pillClass %>"><%= item.estado %></span></td>
-                    <td class="col-fecha"><%= item.fecha %></td>
+                    <td><span class="doc-pill <%= pillClass %>"><%= item.estado %></span></td>
+                    <td><%= item.fecha %></td>
                     <td><%= item.responsable %></td>
                     <td class="col-desc"><%= item.descripcionCambio %></td>
                     <td>
-                      <div class="hist-actions">
-                        <a href="<%= item.urlVer %>" class="hist-link link-ver">[Ver]</a>
+                      <div class="doc-actions">
+                        <a href="<%= item.urlVer %>" class="doc-link link-ver">[Ver]</a>
                       </div>
                     </td>
                   </tr>
@@ -289,30 +198,5 @@
     </main>
   </div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const inputBuscar = document.getElementById('buscarHistorial');
-      const filtroEstado = document.getElementById('filtroEstado');
-      const filtroProceso = document.getElementById('filtroProceso');
-      const filas = document.querySelectorAll('#tablaHistorial tbody tr[data-search]');
-
-      function filtrar() {
-        const q = (inputBuscar?.value || '').trim().toLowerCase();
-        const est = (filtroEstado?.value || '').trim().toLowerCase();
-        const proc = (filtroProceso?.value || '').trim().toLowerCase();
-
-        filas.forEach((fila) => {
-          const okTexto = !q || (fila.dataset.search || '').includes(q);
-          const okEstado = !est || (fila.dataset.estado || '') === est;
-          const okProceso = !proc || (fila.dataset.proceso || '') === proc;
-          fila.style.display = okTexto && okEstado && okProceso ? '' : 'none';
-        });
-      }
-
-      inputBuscar?.addEventListener('input', filtrar);
-      filtroEstado?.addEventListener('change', filtrar);
-      filtroProceso?.addEventListener('change', filtrar);
-    });
-  </script>
 </body>
 </html>

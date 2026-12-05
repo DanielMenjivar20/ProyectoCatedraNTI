@@ -1,4 +1,5 @@
 const { poolPromise } = require('../config/db');
+const { formatearFecha, describirAccionDeHistorial } = require('../utils/formatoDocumentos');
 
 async function getAdministradorDashboard(req, res) {
   const usuarioSesion = req.session.usuario;
@@ -55,22 +56,24 @@ async function getAdministradorDashboard(req, res) {
       console.warn('Tabla Documentos no disponible aún:', errorDocumentos.message);
     }
 
-    // Actividad reciente (ajusta nombres de tabla y columnas a los tuyos)
+    // Actividad reciente: últimos cambios de estado registrados en HistorialEstados
     try {
       const actividadResult = await pool.request().query(`
-        SELECT TOP 5 UsuarioLogin, Accion, CodigoDocumento, Fecha
-        FROM Historial
-        ORDER BY Fecha DESC
+        SELECT TOP 5 u.UsuarioLogin, d.CodigoDocumento, h.EstadoAnterior, h.EstadoNuevo, h.FechaEvento
+        FROM HistorialEstados h
+        INNER JOIN Usuarios u ON u.IdUsuario = h.IdUsuario
+        INNER JOIN Documentos d ON d.IdDocumento = h.IdDocumento
+        ORDER BY h.FechaEvento DESC, h.IdHistorial DESC
       `);
 
       resumenDashboard.actividadReciente = actividadResult.recordset.map(a => ({
         usuario: a.UsuarioLogin,
-        accion: a.Accion,
+        accion: describirAccionDeHistorial(a.EstadoAnterior, a.EstadoNuevo),
         documento: a.CodigoDocumento,
-        fecha: new Date(a.Fecha).toLocaleDateString('es-SV')
+        fecha: formatearFecha(a.FechaEvento)
       }));
     } catch (errorHistorial) {
-      console.warn('Tabla Historial no disponible aún:', errorHistorial.message);
+      console.warn('No se pudo cargar la actividad reciente:', errorHistorial.message);
     }
 
     return res.render('admin/dashboard', {

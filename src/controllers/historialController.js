@@ -212,6 +212,22 @@ async function renderHistorial(req, res, errorMsg = null) {
   const estadosFiltro = [...new Set(registros.map((item) => item.estado).filter(Boolean))].sort();
   const procesosFiltro = [...new Set(registros.map((item) => item.proceso).filter(Boolean))].sort();
 
+  // Filtros del formulario (botón Filtrar)
+  const filtros = {
+    buscar: String(req.query?.buscar || '').trim(),
+    estado: String(req.query?.estado || '').trim(),
+    proceso: String(req.query?.proceso || '').trim()
+  };
+  const textoBuscado = filtros.buscar.toLowerCase();
+  registros = registros.filter((item) =>
+    (!textoBuscado ||
+      `${item.codigo} ${item.titulo} ${item.proceso} ${item.responsable} ${item.descripcionCambio}`
+        .toLowerCase()
+        .includes(textoBuscado)) &&
+    (!filtros.estado || item.estado === filtros.estado) &&
+    (!filtros.proceso || item.proceso === filtros.proceso)
+  );
+
   return res.render('historial', {
     tituloPagina: 'Historial de versiones de documentos',
     seccionActiva: 'historial',
@@ -220,6 +236,7 @@ async function renderHistorial(req, res, errorMsg = null) {
     rolActual: rol,
     menuItems,
     registros,
+    filtros,
     estadosFiltro,
     procesosFiltro,
     error: typeof errorMsg === 'string' ? errorMsg : null

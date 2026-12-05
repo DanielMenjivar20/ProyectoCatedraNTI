@@ -7,29 +7,42 @@
   <link rel="stylesheet" href="/css/responsable.css">
 </head>
 <body>
-  <header class="top-header">
-    <div class="brand">
-      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-        <polyline points="14 2 14 8 20 8"/>
-        <line x1="8" y1="13" x2="14" y2="13"/>
-        <line x1="8" y1="17" x2="12" y2="17"/>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <circle cx="9.5" cy="12.5" r="1.5"></circle>
+        <path d="M9.5 10.5v.5m0 3v.5m-1.7-2.5h.5m3.4 0h.5"></path>
+        <line x1="8" y1="17" x2="12" y2="17"></line>
+        <line x1="15" y1="13" x2="18.5" y2="9.5"></line>
       </svg>
-      <span>Sistema de Gestión Documental SGC</span>
+      <h1 class="topbar-title">Sistema de Gestión Documental SGC</h1>
     </div>
-    <div class="session-info">
-      <span>Rol: Responsable de Proceso</span>
-      <a href="/logout" class="logout-link">Cerrar sesión</a>
+
+    <div class="topbar-actions">
+      <span class="topbar-role">Rol: Responsable de Proceso</span>
+      <a href="/logout" class="topbar-logout">Cerrar sesión</a>
     </div>
   </header>
 
   <div class="layout-wrapper">
     <aside class="sidebar">
       <nav aria-label="Menú del responsable de proceso">
-        <a href="/responsable/dashboard" class="nav-item">Principal</a>
-        <a href="/responsable/procesos" class="nav-item active">Procesos SGC</a>
-        <a href="/responsable/documentos" class="nav-item">Documentos</a>
-        <a href="/responsable/historial" class="nav-item">Historial</a>
+        <ul class="sidebar-nav">
+          <li>
+            <a href="/responsable/dashboard" class="sidebar-link">Principal</a>
+          </li>
+          <li>
+            <a href="/responsable/procesos" class="sidebar-link active">Procesos SGC</a>
+          </li>
+          <li>
+            <a href="/responsable/documentos" class="sidebar-link">Documentos</a>
+          </li>
+          <li>
+            <a href="/responsable/historial" class="sidebar-link">Historial</a>
+          </li>
+        </ul>
       </nav>
     </aside>
 
@@ -50,7 +63,9 @@
           <% }); %>
         </select>
         <button type="submit" class="btn-filter">Filtrar</button>
-        <% if (filtros.buscar || filtros.area) { %><a href="/responsable/procesos" class="btn-clear">Limpiar</a><% } %>
+        <% if (filtros.buscar || filtros.area) { %>
+          <a href="/responsable/procesos" class="btn-clear">Limpiar</a>
+        <% } %>
         <button type="button" class="btn-primary btn-nuevo" data-abrir-modal="modalProceso"><span class="plus-circle" aria-hidden="true">+</span><span>Nuevo Proceso</span></button>
       </form>
 

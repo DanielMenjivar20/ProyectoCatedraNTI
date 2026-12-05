@@ -10,36 +10,32 @@
   <!-- Barra superior -->
   <header class="topbar">
     <div class="topbar-brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#ffffff" stroke-width="2.2">
-          <path d="M10 6h18l8 8v28H10V6z" />
-          <path d="M28 6v8h8" />
-          <circle cx="18" cy="17" r="3.2" />
-          <rect x="14.5" y="24" width="4.5" height="4.5" />
-          <line x1="21.5" y1="26.2" x2="31" y2="26.2" />
-          <rect x="14.5" y="31.5" width="4.5" height="4.5" />
-          <line x1="21.5" y1="33.7" x2="31" y2="33.7" />
-          <path d="M35 20l5-5 3 3-5 5-4 1 1-4z" fill="#230871" />
-        </svg>
-      </div>
-      <h1>Sistema de Gestión Documental SGC</h1>
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <circle cx="9.5" cy="12.5" r="1.5"></circle>
+        <path d="M9.5 10.5v.5m0 3v.5m-1.7-2.5h.5m3.4 0h.5"></path>
+        <line x1="8" y1="17" x2="12" y2="17"></line>
+        <line x1="15" y1="13" x2="18.5" y2="9.5"></line>
+      </svg>
+      <h1 class="topbar-title">Sistema de Gestión Documental SGC</h1>
     </div>
 
-    <div class="topbar-user">
-      <span>Rol: <strong><%= typeof usuarioActual !== 'undefined' && usuarioActual?.rol ? usuarioActual.rol : 'Administrador' %></strong></span>
-      <a href="/logout" class="logout-link">Cerrar sesión</a>
+    <div class="topbar-actions">
+      <span class="topbar-role">Rol: <%= typeof usuarioActual !== 'undefined' && usuarioActual?.rol ? usuarioActual.rol : 'Administrador' %></span>
+      <a href="/logout" class="topbar-logout">Cerrar sesión</a>
     </div>
   </header>
 
-  <div class="layout">
+  <div class="layout-wrapper">
     <!-- Menú lateral -->
     <aside class="sidebar">
       <nav aria-label="Menú principal">
-        <ul>
-          <li><a href="/admin/dashboard">Principal</a></li>
-          <li><a href="/admin/usuarios" class="active">Usuarios y Roles</a></li>
-          <li><a href="/admin/documentos">Documentos</a></li>
-          <li><a href="/admin/historial">Historial</a></li>
+        <ul class="sidebar-nav">
+          <li><a href="/admin/dashboard" class="sidebar-link">Principal</a></li>
+          <li><a href="/admin/usuarios" class="sidebar-link active">Usuarios y Roles</a></li>
+          <li><a href="/admin/documentos" class="sidebar-link">Documentos</a></li>
+          <li><a href="/admin/historial" class="sidebar-link">Historial</a></li>
         </ul>
       </nav>
     </aside>
