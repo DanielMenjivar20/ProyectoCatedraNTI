@@ -12,50 +12,12 @@ const {
   obtenerNumeroVersionConPrefijo,
 } = require('../utils/formatoDocumentos');
 
-async function detectarEsquemaDocumentos(pool) {
-  const tablaResult = await pool.request().query(`
-    SELECT TOP 1 TABLE_NAME
-    FROM INFORMATION_SCHEMA.TABLES
-    WHERE TABLE_TYPE = 'BASE TABLE'
-      AND LOWER(TABLE_NAME) IN ('documentos', 'documento', 'catalogo_documentos')
-  `);
-
-  const nombreTabla = tablaResult.recordset[0]?.TABLE_NAME || 'Documentos';
-
-  const colsResult = await pool.request()
-    .input('Tabla', sql.NVarChar, nombreTabla)
-    .query(`
-      SELECT COLUMN_NAME
-      FROM INFORMATION_SCHEMA.COLUMNS
-      WHERE TABLE_NAME = @Tabla
-    `);
-
-  const columnas = colsResult.recordset.map((c) => c.COLUMN_NAME);
-  const buscar = (candidatos) =>
-    candidatos.find((cand) =>
-      columnas.some((col) => col.toLowerCase() === cand.toLowerCase())
-    );
-
-  return {
-    tabla: nombreTabla,
-    colId: buscar(['IdDocumento', 'id_documento', 'DocumentoId', 'Id']),
-    colCodigo: buscar(['Codigo', 'codigo', 'CodDocumento', 'Clave']),
-    colTitulo: buscar(['Titulo', 'titulo', 'Nombre', 'nombre', 'NombreDocumento']),
-    colTipo: buscar(['Tipo', 'tipo', 'TipoDocumento', 'Categoria']),
-    colProceso: buscar(['Proceso', 'proceso', 'Area', 'NombreProceso']),
-    colVersion: buscar(['Version', 'version', 'NumVersion', 'VersionActual']),
-    colEstado: buscar(['Estado', 'estado', 'EstadoDocumento']),
-    colObservaciones: buscar(['Observaciones', 'observaciones', 'Descripcion', 'Contenido'])
-  };
-}
-
-// [ACTUALIZADO - ADMIN] El catálogo ahora se lee con un JOIN real (Documentos + Procesos).
-// Antes se hacía SELECT * y se "adivinaba" el nombre de las columnas: no encontraba CodigoDocumento
-// (mostraba DOC-1, DOC-2...) ni el nombre del proceso (mostraba "General"). Ahora muestra lo que pide el mockup.
+// El catálogo se lee con un JOIN real (Documentos + Procesos).
+// RF7: se incluye PalabrasClave para poder buscar por ella.
 async function obtenerDocumentos(pool) {
   const result = await pool.request().query(`
     SELECT d.IdDocumento, d.CodigoDocumento, d.Titulo, d.TipoDocumento, d.VersionActual, d.Estado,
-           p.NombreProceso
+           d.PalabrasClave, p.NombreProceso
     FROM Documentos d
     INNER JOIN Procesos p ON p.IdProceso = d.IdProceso
     ORDER BY d.CodigoDocumento ASC
@@ -69,6 +31,7 @@ async function obtenerDocumentos(pool) {
     proceso: String(d.NombreProceso || 'General').trim(),
     version: obtenerNumeroVersionConPrefijo(d.VersionActual),
     estado: obtenerEtiquetaEstado(d.Estado),
+    palabrasClave: String(d.PalabrasClave || '').trim(),
     observaciones: ''
   }));
 }
@@ -82,14 +45,14 @@ async function renderCatalogoAdmin(req, res, errorMsg = null) {
     documentos = await obtenerDocumentos(pool);
   } catch (error) {
     console.error('Error al cargar catálogo de documentos:', error);
-    errorMsg = errorMsg || `No se pudieron cargar los documentos desde SQL Server: ${error.message}`;
+    errorMsg = errorMsg || 'No se pudieron cargar los documentos desde SQL Server.';
   }
 
   const tiposUnicos = [...new Set(documentos.map((d) => d.tipo).filter(Boolean))].sort();
   const estadosUnicos = [...new Set(documentos.map((d) => d.estado).filter(Boolean))].sort();
   const procesosUnicos = [...new Set(documentos.map((d) => d.proceso).filter(Boolean))].sort();
 
-  // Filtros del formulario (botón Filtrar): búsqueda por código, título o proceso, tipo, estado y proceso.
+  // RF7: búsqueda por código, título, versión o palabra clave (más proceso), y filtros por tipo, estado y proceso.
   const filtros = {
     buscar: String(req.query?.buscar || '').trim(),
     tipo: String(req.query?.tipo || '').trim(),
@@ -98,7 +61,10 @@ async function renderCatalogoAdmin(req, res, errorMsg = null) {
   };
   const textoBuscado = filtros.buscar.toLowerCase();
   documentos = documentos.filter((d) =>
-    (!textoBuscado || `${d.codigo} ${d.titulo} ${d.proceso}`.toLowerCase().includes(textoBuscado)) &&
+    (!textoBuscado ||
+      `${d.codigo} ${d.titulo} ${d.proceso} ${d.version} ${d.palabrasClave}`
+        .toLowerCase()
+        .includes(textoBuscado)) &&
     (!filtros.tipo || d.tipo === filtros.tipo) &&
     (!filtros.estado || d.estado === filtros.estado) &&
     (!filtros.proceso || d.proceso === filtros.proceso)
@@ -122,8 +88,8 @@ async function getCatalogoDocumentos(req, res) {
   return renderCatalogoAdmin(req, res, null);
 }
 
-// [ACTUALIZADO - ADMIN] Botón [Obsoletar] del catálogo: solo permite pasar un documento Aprobado a Obsoleto,
-// usa la tabla real Documentos, y deja constancia en HistorialEstados (antes no quedaba registro).
+// Botón [Obsoleto] del catálogo: solo permite pasar un documento Aprobado a Obsoleto
+// y deja constancia en HistorialEstados.
 async function postCambiarEstadoDocumento(req, res) {
   const idDoc = Number.parseInt(req.params.id, 10);
   const nuevoEstado = (req.body.estado || '').trim();
@@ -160,7 +126,7 @@ async function postCambiarEstadoDocumento(req, res) {
     return res.redirect('/admin/documentos');
   } catch (error) {
     console.error('Error al actualizar estado de documento:', error);
-    return renderCatalogoAdmin(req, res, `No se pudo actualizar el documento: ${error.message}`);
+    return renderCatalogoAdmin(req, res, 'No se pudo actualizar el documento. Intenta de nuevo.');
   }
 }
 
@@ -510,7 +476,7 @@ async function renderDetalleDocumentoAdmin(req, res, idDocumento, mensajeError =
     });
   } catch (error) {
     console.error('Error al cargar el detalle del documento:', error);
-    return renderCatalogoAdmin(req, res, `No se pudo cargar el documento: ${error.message}`);
+    return renderCatalogoAdmin(req, res, 'No se pudo cargar el documento.');
   }
 }
 

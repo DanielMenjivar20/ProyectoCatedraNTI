@@ -90,7 +90,7 @@ VALUES (
     'Administrador',
     'administrador',
     'administrador@gmail.com',
-    '$2b$10$REEMPLAZA_ESTO_CON_TU_HASH_REAL',
+    '$2b$10$CjxbCxMrWahe9TIECtM4VenQVe9WAjRJexqKtAiBw7vztX9NKlTza',
     (SELECT IdRol FROM Roles WHERE NombreRol = 'Administrador'),
     1
 );

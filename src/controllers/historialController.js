@@ -221,7 +221,7 @@ async function renderHistorial(req, res, errorMsg = null) {
   const textoBuscado = filtros.buscar.toLowerCase();
   registros = registros.filter((item) =>
     (!textoBuscado ||
-      `${item.codigo} ${item.titulo} ${item.proceso} ${item.responsable} ${item.descripcionCambio}`
+          `${item.codigo} ${item.titulo} ${item.proceso} ${item.version} ${item.responsable} ${item.descripcionCambio}`
         .toLowerCase()
         .includes(textoBuscado)) &&
     (!filtros.estado || item.estado === filtros.estado) &&
